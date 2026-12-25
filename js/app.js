@@ -49,6 +49,9 @@
       ringNum.style.setProperty('--prog', progressDeg);
     }
     if (ringCompact) {
+      const pct = ((S.timerSec || 0) / 30) * 100;
+      const offset = Math.max(0, Math.min(100, 100 - pct));
+      ringCompact.style.strokeDashoffset = `${offset}`;
       ringCompact.style.setProperty('--prog', progressDeg);
     }
   };
