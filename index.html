@@ -72,6 +72,10 @@
     </div>
   </header>
 
+  <div class="live-ticker" id="liveTicker" aria-label="شريط الأسعار المباشر">
+    <div class="ticker-track" id="tickerTrack"></div>
+  </div>
+
   <div id="app" class="container">
     <main class="bento-grid">
 
@@ -120,10 +124,10 @@
             </div>
 
             <nav id="tabsArea" class="tabs-nav" role="tablist">
-              <button id="tab-gram" class="tab-btn active" role="tab" aria-selected="true" aria-controls="view-gram">جرام / عيار</button>
-              <button id="tab-buysell" class="tab-btn" role="tab" aria-selected="false" aria-controls="view-buysell">شراء من محل</button>
-              <button id="tab-silver" class="tab-btn" role="tab" aria-selected="false" aria-controls="view-silver">الآلة الحاسبة</button>
-              <button id="tab-alerts" class="tab-btn" role="tab" aria-selected="false" aria-controls="view-alerts">التنبيهات</button>
+              <button id="tab-gram" class="tab-btn active" role="tab" aria-selected="true" aria-controls="view-gram">العيارات</button>
+              <button id="tab-buysell" class="tab-btn" role="tab" aria-selected="false" aria-controls="view-buysell">شراء / بيع</button>
+              <button id="tab-bullion" class="tab-btn" role="tab" aria-selected="false" aria-controls="view-bullion">السبائك</button>
+              <button id="tab-silver" class="tab-btn" role="tab" aria-selected="false" aria-controls="view-silver">الحاسبة</button>
             </nav>
           </div>
 
@@ -230,43 +234,10 @@
               </div>
             </div>
 
-            <!-- View 4: Local Alerts -->
-            <div id="view-alerts" class="tab-view" role="tabpanel" hidden>
-              <div class="alerts-box">
-                <h3 class="alerts-title">إنشاء تنبيه سعر محلي</h3>
-                <form id="alertForm" class="alert-form" onsubmit="return false;">
-                  <div class="calc-group">
-                    <label for="alertTargetType">الهدف:</label>
-                    <select id="alertTargetType" class="calc-input">
-                      <option value="XAUUSD">الأونصة عالمياً ($)</option>
-                      <option value="24">جرام عيار 24</option>
-                      <option value="21">جرام عيار 21</option>
-                    </select>
-                  </div>
-
-                  <div class="calc-group">
-                    <label for="alertDirection">شرط التنبيه:</label>
-                    <select id="alertDirection" class="calc-input">
-                      <option value="above">ارتفاع السعر إلى أو أعلى من</option>
-                      <option value="below">انخفاض السعر إلى أو أقل من</option>
-                    </select>
-                  </div>
-
-                  <div class="calc-group">
-                    <label for="alertPrice">السعر المستهدف:</label>
-                    <input type="number" id="alertPrice" class="calc-input" placeholder="مثال: 2650" step="0.1">
-                  </div>
-
-                  <button type="button" id="addAlertBtn" class="btn-primary w-full">إضافة التنبيه</button>
-                </form>
-
-                <div class="alerts-list-container">
-                  <h4>التنبيهات النشطة</h4>
-                  <div id="alertsList" class="alerts-list">
-                    <!-- Populated by alerts module -->
-                  </div>
-                </div>
-              </div>
+            <!-- View 4: Bullion, Coins & Gold/Silver Ratio -->
+            <div id="view-bullion" class="tab-view" role="tabpanel" hidden>
+              <div id="gsRatioCard" class="gs-ratio-card"></div>
+              <div id="fullBullionGrid" class="full-bullion-grid"></div>
             </div>
 
           </div>

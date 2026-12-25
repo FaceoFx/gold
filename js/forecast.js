@@ -269,7 +269,12 @@
         
         let reasonsHtml = '';
         if (pred.reasons && pred.reasons.length > 0) {
-            reasonsHtml = pred.reasons.map(r => `<li>${r}</li>`).join('');
+            reasonsHtml = pred.reasons.map(r => {
+                const isPos = /صاعد|صعود|إيجابي|شراء|ارتداد/.test(r);
+                const isNeg = /هابط|هبوط|سلبي|بيعي|ضغط|حذر/.test(r);
+                const dotCls = isPos ? 'pos' : isNeg ? 'neg' : 'neu';
+                return `<div class="fc14-reason-item"><span class="fc14-reason-dot ${dotCls}"></span><span>${r}</span></div>`;
+            }).join('');
         }
 
         const curKey = (global.S && global.S.cur) || 'SAR';
@@ -311,7 +316,7 @@
                 </div>
                 <div class="fc14-reasons">
                     <span class="fc14-reasons-title">${pred.dataLabel}</span>
-                    <ul>${reasonsHtml}</ul>
+                    <div class="fc14-reasons-list">${reasonsHtml}</div>
                 </div>
                 <div class="fc14-disclaimer">
                     التوقع تحليلي مبني على المؤشرات الفنية وليس توصية شراء أو بيع

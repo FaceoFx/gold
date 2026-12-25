@@ -70,7 +70,7 @@
 
   window.switchTab = function (targetTab) {
     S.tab = targetTab;
-    const tabIds = ['gram', 'buysell', 'silver', 'alerts'];
+    const tabIds = ['gram', 'buysell', 'bullion', 'silver'];
 
     tabIds.forEach((t) => {
       const btn = document.getElementById(`tab-${t}`);
@@ -91,8 +91,8 @@
       }
     });
 
-    if (targetTab === 'alerts' && typeof renderAlerts === 'function') {
-      renderAlerts();
+    if (targetTab === 'bullion' && typeof renderBullionTab === 'function') {
+      renderBullionTab();
     }
   };
 
@@ -111,7 +111,7 @@
       });
     }
 
-    const tabIds = ['gram', 'buysell', 'silver', 'alerts'];
+    const tabIds = ['gram', 'buysell', 'bullion', 'silver'];
     tabIds.forEach((t) => {
       const btn = document.getElementById(`tab-${t}`);
       if (btn) {

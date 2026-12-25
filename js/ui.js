@@ -509,14 +509,101 @@
         if (srcTxt) srcTxt.textContent = window.S.dataSource || 'المصدر الرسمي';
     };
 
+    window.renderTicker = function() {
+        const track = document.getElementById('tickerTrack');
+        if (!track || !window.S.gold) return;
+        const c = window.S.cur;
+        const curObj = window.CURRENCIES[c] || window.CURRENCIES.SAR;
+        const g24 = window.gramPrice(window.S.gold, c, 1);
+        const g22 = window.gramPrice(window.S.gold, c, 22 / 24);
+        const g21 = window.gramPrice(window.S.gold, c, 21 / 24);
+        const g18 = window.gramPrice(window.S.gold, c, 18 / 24);
+        const ozLocal = window.S.gold * curObj.rate;
+        const pct = window.S.goldChangePct || 0;
+        const dirCls = pct > 0 ? 'up' : pct < 0 ? 'dn' : 'nt';
+        const sign = pct > 0 ? '+' : '';
+        const ratio = (window.S.silver && window.S.silver > 0) ? (window.S.gold / window.S.silver).toFixed(1) : null;
+
+        const items = [
+            `<span class="ticker-item"><b>عيار 24</b> <span class="font-mono">${window.fmt(g24, c)}</span> <em class="${dirCls}">${sign}${pct.toFixed(2)}%</em></span>`,
+            `<span class="ticker-item"><b>عيار 22</b> <span class="font-mono">${window.fmt(g22, c)}</span></span>`,
+            `<span class="ticker-item"><b>عيار 21</b> <span class="font-mono">${window.fmt(g21, c)}</span></span>`,
+            `<span class="ticker-item"><b>عيار 18</b> <span class="font-mono">${window.fmt(g18, c)}</span></span>`,
+            `<span class="ticker-item"><b>الأونصة</b> <span class="font-mono">${window.fmt(ozLocal, c)}</span></span>`
+        ];
+        if (window.S.silver && window.S.silver > 0) {
+            items.push(`<span class="ticker-item"><b>الفضة 999</b> <span class="font-mono">${window.fmt(window.gramPrice(window.S.silver, c, 1), c)}</span></span>`);
+        }
+        if (ratio) {
+            items.push(`<span class="ticker-item"><b>نسبة الذهب/الفضة</b> <span class="font-mono">${ratio}x</span></span>`);
+        }
+        const chunk = items.join('<span class="ticker-sep">◆</span>');
+        track.innerHTML = `<div class="ticker-group">${chunk}</div><div class="ticker-group" aria-hidden="true">${chunk}</div>`;
+    };
+
+    window.renderBullionTab = function() {
+        const ratioEl = document.getElementById('gsRatioCard');
+        const gridEl = document.getElementById('fullBullionGrid');
+        if (!window.S.gold) return;
+        const c = window.S.cur;
+
+        if (ratioEl) {
+            if (window.S.silver && window.S.silver > 0) {
+                const ratio = (window.S.gold / window.S.silver);
+                const hint = ratio >= 80 ? 'الفضة رخيصة نسبياً مقارنة بالذهب' : ratio <= 65 ? 'الذهب جذاب نسبياً مقارنة بالفضة' : 'نسبة متوازنة تاريخياً';
+                ratioEl.innerHTML = `
+                    <div class="gs-ratio-top">
+                        <div>
+                            <div class="gs-ratio-title">نسبة الذهب إلى الفضة (Gold/Silver Ratio)</div>
+                            <div class="gs-ratio-sub">${hint}</div>
+                        </div>
+                        <div class="gs-ratio-val font-mono">${ratio.toFixed(1)}x</div>
+                    </div>
+                    <div class="gs-ratio-foot">أونصة ذهب واحدة تعادل <strong>${ratio.toFixed(1)}</strong> أونصة فضة</div>
+                `;
+            } else {
+                ratioEl.innerHTML = `<div class="gs-ratio-top"><div class="gs-ratio-title">السبائك والعملات الذهبية</div><div class="gs-ratio-val font-mono">24K · 21K</div></div>`;
+            }
+        }
+
+        if (gridEl) {
+            const units = [
+                { name: 'سبيكة 1 جرام', sub: 'عيار 24 · 999.9', g: 1, p: 1, tag: 'سبيكة' },
+                { name: 'سبيكة 5 جرام', sub: 'عيار 24 · 999.9', g: 5, p: 1, tag: 'سبيكة' },
+                { name: 'سبيكة 10 جرام', sub: 'عيار 24 · 999.9', g: 10, p: 1, tag: 'الأكثر طلباً' },
+                { name: 'تولة ذهب (11.66g)', sub: 'عيار 24 · 999.9', g: 11.6638, p: 1, tag: 'تولة' },
+                { name: 'أونصة (31.1g)', sub: 'عيار 24 · 999.9', g: 31.1035, p: 1, tag: 'عالمي' },
+                { name: 'سبيكة 50 جرام', sub: 'عيار 24 · 999.9', g: 50, p: 1, tag: 'استثمار' },
+                { name: 'سبيكة 100 جرام', sub: 'عيار 24 · 999.9', g: 100, p: 1, tag: 'استثمار' },
+                { name: 'سبيكة 1 كيلو', sub: 'عيار 24 · 999.9', g: 1000, p: 1, tag: 'كيلو' },
+                { name: 'جنيه ذهب (8g)', sub: 'عيار 21 · 875', g: 8, p: 21 / 24, tag: 'عملة' },
+                { name: 'نصف جنيه (4g)', sub: 'عيار 21 · 875', g: 4, p: 21 / 24, tag: 'عملة' }
+            ];
+            gridEl.innerHTML = units.map(u => {
+                const price = window.gramPrice(window.S.gold, c, u.p) * u.g;
+                return `
+                    <div class="bullion-card">
+                        <div class="bullion-info">
+                            <span class="bullion-name">${u.name}</span>
+                            <span class="bullion-sub">${u.sub}</span>
+                        </div>
+                        <div class="bullion-price font-mono">${window.fmt(price, c)}</div>
+                    </div>
+                `;
+            }).join('');
+        }
+    };
+
     window.renderAll = function() {
         const mainContent = document.getElementById('mainContent');
         if (mainContent) {
             mainContent.style.display = '';
         }
+        window.renderTicker();
         window.renderHero();
         window.renderKarats();
         window.renderBuySell();
+        window.renderBullionTab();
         window.calcGold();
         window.renderAlerts();
         window.renderMeta();
