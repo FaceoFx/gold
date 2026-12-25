@@ -381,8 +381,9 @@
         </div>
         <div class="share-modal-actions">
           <a href="${dataUrl}" download="gold-prices-today.png" class="btn-primary share-dl-btn">تحميل الصورة (PNG)</a>
-          <button type="button" class="btn-secondary share-native-btn">مشاركة الآن</button>
-          <button type="button" class="btn-secondary share-copy-btn">نسخ النص للواتساب</button>
+          <button type="button" class="btn-primary share-copy-img-btn">نسخ الصورة</button>
+          <button type="button" class="btn-secondary share-wa-btn">مشاركة واتساب</button>
+          <button type="button" class="btn-secondary share-copy-btn">نسخ النص</button>
         </div>
       </div>
     `;
@@ -392,6 +393,22 @@
     modal.querySelector('.share-modal-close').onclick = closeModal;
     modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
 
+    modal.querySelector('.share-copy-img-btn').onclick = async () => {
+      try {
+        const res = await fetch(dataUrl);
+        const blob = await res.blob();
+        if (navigator.clipboard && window.ClipboardItem) {
+          await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+          if (typeof window.showToast === 'function') window.showToast('تم نسخ الصورة! يمكنك لصقها الآن في أي مكان ✓', 'success');
+          return;
+        }
+      } catch (e) {
+        console.warn('Image clipboard failed:', e);
+      }
+      // Graceful fallback if browser blocks image clipboard
+      if (typeof window.showToast === 'function') window.showToast('المتصفح لا يدعم نسخ الصور مباشرة — استخدم تحميل الصورة', 'info');
+    };
+
     modal.querySelector('.share-copy-btn').onclick = () => {
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(textSummary).then(() => {
@@ -400,7 +417,7 @@
       }
     };
 
-    modal.querySelector('.share-native-btn').onclick = async () => {
+    modal.querySelector('.share-wa-btn').onclick = async () => {
       try {
         const res = await fetch(dataUrl);
         const blob = await res.blob();
@@ -409,16 +426,11 @@
           await navigator.share({ files: [file], title: 'أسعار الذهب اليوم', text: textSummary });
           return;
         }
-        if (navigator.share) {
-          await navigator.share({ title: 'أسعار الذهب اليوم', text: textSummary, url: 'https://faceofx.github.io/gold/' });
-          return;
-        }
       } catch (e) {
         if (e && e.name === 'AbortError') return;
       }
-      // Desktop fallback: trigger download
-      modal.querySelector('.share-dl-btn').click();
-      if (typeof window.showToast === 'function') window.showToast('تم حفظ صورة الأسعار ✓', 'success');
+      // Always open WhatsApp share directly on PC/browsers where file share isn't supported
+      window.open('https://wa.me/?text=' + encodeURIComponent(textSummary), '_blank', 'noopener');
     };
   };
 
