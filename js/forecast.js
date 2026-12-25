@@ -357,71 +357,71 @@
             } else if (dayIndex === 5) {
                 if (totalMin < 0) isOpen = true;
                 else isOpen = false;
-            } else if (dayIndex === 6) {
+            } else if (dayIndex === 5 || dayIndex === 6 || dayIndex === 0) {
                 isOpen = false;
-            } else if (dayIndex === 0) {
-                if (totalMin >= 60) isOpen = true;
-                else isOpen = false;
             }
 
-            let targetDate = new Date();
-            let targetTimeLabel = '';
+            const arDays = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+            const arDayName = arDays[dayIndex] || weekdayName;
+            const h12 = (hour % 12) || 12;
+            const ampm = hour >= 12 ? 'م' : 'ص';
+            const timeAr = `${arDayName} · ${String(h12).padStart(2, '0')}:${String(minute).padStart(2, '0')}:${String(second).padStart(2, '0')} ${ampm} (الرياض)`;
+            const nowSecOfDay = hour * 3600 + minute * 60 + second;
 
             if (isOpen) {
-                targetTimeLabel = 'إغلاق السوق (الجمعة 01:00 ص)';
-                let daysToAdd = (5 - dayIndex + 7) % 7;
-                if (daysToAdd === 0 && (hour > 1 || (hour === 1 && minute >= 0))) {
-                    daysToAdd = 7;
-                }
-                const target = new Date(Date.now());
-                target.setHours(1, 0, 0, 0);
-                
-                const diffMs = Math.max(0, new Date(target.getTime() + daysToAdd * 86400000).getTime() - Date.now());
-                const hours = Math.floor(diffMs / (1000 * 60 * 60));
-                const minutes = Math.floor((diffMs % (1000 * 60 * 60)) / (1000 * 60));
-                const seconds = Math.floor((diffMs % (1000 * 60)) / 1000);
-                const days = Math.floor(hours / 24);
-
-                let progress = 0;
-                const totalWeekMinutes = 5 * 24 * 60;
-                const currentWeekMinutes = (dayIndex === 0 ? 0 : dayIndex - 1) * 24 * 60 + totalMin;
-                progress = Math.min(100, Math.max(0, (currentWeekMinutes / totalWeekMinutes) * 100));
+                const daysToFri = (5 - dayIndex + 7) % 7;
+                const diffSec = Math.max(0, daysToFri * 86400 - nowSecOfDay);
+                const days = Math.floor(diffSec / 86400);
+                const hours = Math.floor((diffSec % 86400) / 3600);
+                const minutes = Math.floor((diffSec % 3600) / 60);
+                const seconds = diffSec % 60;
+                const totalWeekSec = (4 * 86400) - 3600;
+                const elapsedSec = Math.max(0, ((dayIndex - 1) * 86400 + nowSecOfDay) - 3600);
+                const progress = Math.min(100, Math.max(0, (elapsedSec / totalWeekSec) * 100));
 
                 return {
                     isOpen: true,
-                    statusText: 'السوق مفتوح (التداول العالمي للذهب)',
+                    statusText: 'بورصة الذهب مفتوحة الآن',
+                    countdownLabel: 'المتبقي على إغلاق البورصة (الجمعة 12:00 ص)',
                     statusClass: 'market-open',
-                    timeString: `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}:${String(second).padStart(2, '0')} (${weekdayName})`,
-                    countdown: { days, hours: hours % 24, minutes, seconds },
+                    timeString: timeAr,
+                    countdown: { days, hours, minutes, seconds },
                     progress: progress.toFixed(1)
                 };
             } else {
-                targetTimeLabel = 'فتح السوق (الاثنين 01:00 ص)';
-                let daysToAdd = (1 - dayIndex + 7) % 7;
-                if (daysToAdd === 0) daysToAdd = 7;
-                
-                const diffMs = Math.max(0, daysToAdd * 86400000 - (totalMin * 60 * 1000));
-                const hours = Math.floor(diffMs / (1000 * 60 * 60));
-                const minutes = Math.floor((diffMs % (1000 * 60 * 60)) / (1000 * 60));
-                const seconds = Math.floor((diffMs % (1000 * 60)) / 1000);
-                const days = Math.floor(hours / 24);
+                // Next open is Monday 01:00 AM (dayIndex = 1, sec = 3600)
+                let diffSec = 0;
+                if (dayIndex === 1 && nowSecOfDay < 3600) {
+                    diffSec = 3600 - nowSecOfDay;
+                } else {
+                    const daysToMon = (1 - dayIndex + 7) % 7 || 7;
+                    diffSec = Math.max(0, daysToMon * 86400 - nowSecOfDay + 3600);
+                }
+                const days = Math.floor(diffSec / 86400);
+                const hours = Math.floor((diffSec % 86400) / 3600);
+                const minutes = Math.floor((diffSec % 3600) / 60);
+                const seconds = diffSec % 60;
+                const weekendTotalSec = 49 * 3600; // Fri 00:00 -> Mon 01:00
+                const closedProgress = Math.min(100, Math.max(0, ((weekendTotalSec - diffSec) / weekendTotalSec) * 100));
 
                 return {
                     isOpen: false,
-                    statusText: 'السوق مغلق (عطلة نهاية الأسبوع)',
+                    statusText: 'البورصة مغلقة (عطلة نهاية الأسبوع)',
+                    countdownLabel: 'المتبقي على افتتاح البورصة (الاثنين 1:00 ص)',
                     statusClass: 'market-closed',
-                    timeString: `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}:${String(second).padStart(2, '0')} (${weekdayName})`,
-                    countdown: { days, hours: hours % 24, minutes, seconds },
-                    progress: 100
+                    timeString: timeAr,
+                    countdown: { days, hours, minutes, seconds },
+                    progress: closedProgress.toFixed(1)
                 };
             }
         } catch (e) {
             const d = new Date();
             return {
                 isOpen: true,
-                statusText: 'السوق مفتوح',
+                statusText: 'بورصة الذهب مفتوحة',
+                countdownLabel: 'توقيت البورصة العالمية',
                 statusClass: 'market-open',
-                timeString: d.toLocaleTimeString(),
+                timeString: d.toLocaleTimeString('ar-SA'),
                 countdown: { days: 0, hours: 0, minutes: 0, seconds: 0 },
                 progress: 50
             };
@@ -433,10 +433,13 @@
         return `
             <div class="market-status-card ${m.statusClass}">
                 <div class="msc-head">
-                    <span class="msc-dot"></span>
-                    <span class="msc-title">${m.statusText}</span>
+                    <div class="msc-head-right">
+                        <span class="msc-dot"></span>
+                        <span class="msc-title">${m.statusText}</span>
+                    </div>
                     <span class="msc-clock">${m.timeString}</span>
                 </div>
+                <div class="msc-sub-label">${m.countdownLabel || ''}</div>
                 <div class="msc-body">
                     <div class="msc-countdown">
                         <div class="msc-box">
