@@ -88,27 +88,79 @@
     } catch (e) {}
   }
 
+  function getZakatState() {
+    try {
+      const raw = localStorage.getItem('_goldZakatStateV1');
+      if (raw) return JSON.parse(raw);
+    } catch (_) {}
+    return { cash: 0, debt: 0, cal: 'hijri' };
+  }
+
+  function saveZakatState(st) {
+    try { localStorage.setItem('_goldZakatStateV1', JSON.stringify(st)); } catch (_) {}
+  }
+
+  window.setZakatCalendar = function(cal) {
+    const st = getZakatState();
+    st.cal = cal === 'greg' ? 'greg' : 'hijri';
+    saveZakatState(st);
+    const hBtn = document.getElementById('zakatCalHijri');
+    const gBtn = document.getElementById('zakatCalGreg');
+    if (hBtn) hBtn.classList.toggle('active', st.cal === 'hijri');
+    if (gBtn) gBtn.classList.toggle('active', st.cal === 'greg');
+    window.renderPortfolio();
+  };
+
+  window.updateZakatCash = function() {
+    const st = getZakatState();
+    const cashEl = document.getElementById('zakatCash');
+    const debtEl = document.getElementById('zakatDebt');
+    st.cash = cashEl ? Math.max(0, parseFloat(cashEl.value) || 0) : st.cash;
+    st.debt = debtEl ? Math.max(0, parseFloat(debtEl.value) || 0) : st.debt;
+    saveZakatState(st);
+    window.renderPortfolio();
+  };
+
+  window.copyZakatSummary = function() {
+    const el = document.getElementById('zakatSummaryCopyText');
+    const txt = el ? el.value : '';
+    if (txt && navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(() => {
+        if (typeof window.showToast === 'function') window.showToast('تم نسخ تفاصيل حساب الزكاة ✓', 'success');
+      });
+    }
+  };
+
   window.renderPortfolio = function() {
     const summarySlot = document.getElementById('portfolioSummary');
     const listSlot = document.getElementById('portfolioList');
     if (!window.S) return;
 
     const items = getPortfolio();
+    const zState = getZakatState();
     const cur = window.S.cur || 'SAR';
     const fmt = window.fmt || ((v) => v);
+    const g24Price = window.S.gold ? window.gramPrice(window.S.gold, cur, 1) : 0;
+    const nisabGrams = 85;
+    const nisabValue = nisabGrams * g24Price;
+    const zakatRate = zState.cal === 'greg' ? 0.02577 : 0.025;
+    const zakatRateLabel = zState.cal === 'greg' ? '2.577% (ميلادي)' : '2.5% (هجري)';
 
-    let totalVal = 0;
+    // Sync inputs without overwriting active typing
+    const cashEl = document.getElementById('zakatCash');
+    const debtEl = document.getElementById('zakatDebt');
+    if (cashEl && document.activeElement !== cashEl) cashEl.value = zState.cash || '';
+    if (debtEl && document.activeElement !== debtEl) debtEl.value = zState.debt || '';
+    const hBtn = document.getElementById('zakatCalHijri');
+    const gBtn = document.getElementById('zakatCalGreg');
+    if (hBtn) hBtn.classList.toggle('active', zState.cal !== 'greg');
+    if (gBtn) gBtn.classList.toggle('active', zState.cal === 'greg');
+
+    let totalGoldVal = 0;
     let totalCost = 0;
     let total24kGrams = 0;
 
-    const karatPurities = {
-      '24': 1.0,
-      '22': 22 / 24,
-      '21': 21 / 24,
-      '18': 18 / 24,
-      '14': 14 / 24,
-      '9': 9 / 24
-    };
+    const karatPurities = { '24': 1.0, '22': 22 / 24, '21': 21 / 24, '18': 18 / 24 };
 
     const renderedItemsHtml = items.map((item) => {
       const grams = Number(item.grams) || 0;
@@ -116,87 +168,99 @@
       const karat = String(item.karat || '24');
       const purity = karatPurities[karat] || 1.0;
 
-      const gramPriceFn = window.gramPrice || ((gold, c, p) => (gold ? gold.g24 * p : 0));
-      const curGramPrice = gramPriceFn(window.S.gold, cur, purity);
+      const curGramPrice = window.S.gold ? window.gramPrice(window.S.gold, cur, purity) : 0;
       const curVal = curGramPrice * grams;
-      const cost = buyPrice * grams;
-      const pl = curVal - cost;
+      const cost = buyPrice > 0 ? buyPrice * grams : 0;
+      const pl = buyPrice > 0 ? (curVal - cost) : 0;
       const plPercent = cost > 0 ? (pl / cost) * 100 : 0;
 
-      totalVal += curVal;
+      totalGoldVal += curVal;
       totalCost += cost;
       total24kGrams += grams * purity;
 
-      const plClass = pl >= 0 ? 'text-emerald' : 'text-coral';
+      const plClass = pl >= 0 ? 'text-success' : 'text-coral';
       const plSign = pl >= 0 ? '+' : '';
 
       return `
-        <div class="portfolio-item-card card mb-2 flex justify-between align-center">
+        <div class="portfolio-item-card">
           <div class="pi-info">
-            <div class="font-bold">عيار ${karat} · ${grams} جرام</div>
-            <div class="font-xs text-secondary">سعر الشراء: ${fmt(buyPrice, cur)} / جرام</div>
+            <div class="font-bold">عيار ${karat} · <span class="font-mono">${grams}</span> جرام</div>
+            <div class="font-xs text-secondary">${buyPrice > 0 ? `سعر الشراء: ${fmt(buyPrice, cur)} / ج` : `مكافئ عيار 24: ${(grams * purity).toFixed(2)} ج`}</div>
           </div>
           <div class="pi-values text-end">
-            <div class="font-bold">${fmt(curVal, cur)}</div>
-            <div class="font-xs ${plClass}">${plSign}${fmt(pl, cur)} (${plSign}${plPercent.toFixed(1)}%)</div>
+            <div class="font-bold font-mono">${fmt(curVal, cur)}</div>
+            ${buyPrice > 0 ? `<div class="font-xs font-mono ${plClass}">${plSign}${fmt(pl, cur)} (${plSign}${plPercent.toFixed(1)}%)</div>` : ''}
           </div>
-          <button class="btn-icon text-coral" onclick="window.deleteHolding('${item.id}')" title="حذف">🗑️</button>
+          <button type="button" class="btn-icon-del" onclick="window.deleteHolding('${item.id}')" title="حذف">✕</button>
         </div>
       `;
     }).join('');
 
-    const totalPl = totalVal - totalCost;
+    const totalPl = totalCost > 0 ? (totalGoldVal - totalCost) : 0;
     const totalPlPercent = totalCost > 0 ? (totalPl / totalCost) * 100 : 0;
-    const totalPlClass = totalPl >= 0 ? 'text-emerald' : 'text-coral';
+    const totalPlClass = totalPl >= 0 ? 'text-success' : 'text-coral';
     const totalPlSign = totalPl >= 0 ? '+' : '';
 
-    let zakatHtml = '';
-    if (total24kGrams >= 85) {
-      const zakatAmount = total24kGrams * 0.025 * (window.S.gold ? window.S.gold.g24 : 0);
-      zakatHtml = `
-        <div class="zakat-box alert alert-success mt-3">
-          <strong>🟢 تجب في مالك الزكاة:</strong> بلغ وزن الذهب المكافئ (عيار 24) ${total24kGrams.toFixed(2)} جرام (أكثر من نصاب 85 جرام). قيمة الزكاة الواجبة (2.5%): <strong>${fmt(zakatAmount, cur)}</strong>
+    const netCash = (zState.cash || 0) - (zState.debt || 0);
+    const zakatBase = Math.max(0, totalGoldVal + netCash);
+    const nisabPct = nisabValue > 0 ? Math.min(100, (zakatBase / nisabValue) * 100) : 0;
+    const meetsNisab = nisabValue > 0 && zakatBase >= nisabValue;
+    const zakatDue = meetsNisab ? zakatBase * zakatRate : 0;
+    const remainingVal = Math.max(0, nisabValue - zakatBase);
+    const remainingGrams24 = g24Price > 0 ? (remainingVal / g24Price) : 85;
+
+    const copyText = `📜 ملخص حساب زكاة الذهب والمال\n• قيمة الذهب: ${fmt(totalGoldVal, cur)} (${total24kGrams.toFixed(2)} جم عيار 24)\n• النقود: ${fmt(zState.cash || 0, cur)} | الديون: ${fmt(zState.debt || 0, cur)}\n• إجمالي الوعاء الزكوي: ${fmt(zakatBase, cur)}\n• النصاب الشرعي اليوم (85 جم عيار 24): ${fmt(nisabValue, cur)}\n• الحالة: ${meetsNisab ? `بلغ النصاب — الزكاة الواجبة (${zakatRateLabel}): ${fmt(zakatDue, cur)}` : `لم يبلغ النصاب بعد (المتبقي ${fmt(remainingVal, cur)})`}\n🌐 https://faceofx.github.io/gold/`;
+
+    const zakatStatusHtml = meetsNisab ? `
+      <div class="zakat-result-box due">
+        <div class="zr-top">
+          <span class="zr-badge due">✓ بلغ النصاب الشرعي</span>
+          <button type="button" class="zr-copy-btn" onclick="window.copyZakatSummary()">نسخ التقرير</button>
         </div>
-      `;
-    } else {
-      const remaining = 85 - total24kGrams;
-      zakatHtml = `
-        <div class="zakat-box alert alert-info mt-3">
-          <strong>ℹ️ لم يبلغ النصاب بعد:</strong> إجمالي الذهب المكافئ ${total24kGrams.toFixed(2)} جرام. يتبقى على نصاب الزكاة (85 جرام عيار 24): <strong>${remaining.toFixed(2)} جرام</strong>.
+        <div class="zr-main">
+          <span class="zr-lbl">الزكاة الواجبة (${zakatRateLabel})</span>
+          <strong class="zr-amount font-mono">${fmt(zakatDue, cur)}</strong>
         </div>
-      `;
-    }
+        <div class="zr-meta">من إجمالي الوعاء الزكوي: <span class="font-mono">${fmt(zakatBase, cur)}</span> (بعد مرور الحول)</div>
+      </div>
+    ` : `
+      <div class="zakat-result-box pending">
+        <div class="zr-top">
+          <span class="zr-badge pending">لم يبلغ النصاب بعد (${nisabPct.toFixed(0)}%)</span>
+          <span class="zr-nisab-val font-mono">النصاب: ${fmt(nisabValue, cur)}</span>
+        </div>
+        <div class="zr-progress"><div class="zr-progress-fill" style="width:${nisabPct.toFixed(1)}%"></div></div>
+        <div class="zr-meta">المتبقي لبلوغ النصاب: <strong class="font-mono">${fmt(remainingVal, cur)}</strong> (ما يعادل <strong class="font-mono">${remainingGrams24.toFixed(2)} جرام</strong> عيار 24)</div>
+      </div>
+    `;
 
     if (summarySlot) {
       summarySlot.innerHTML = `
-        <div class="portfolio-summary-card card mb-4">
-          <div class="grid grid-cols-2 gap-3 mb-3">
-            <div>
-              <span class="text-secondary font-xs">إجمالي القيمة الحالية</span>
-              <div class="font-lg font-bold">${fmt(totalVal, cur)}</div>
+        <div class="portfolio-summary-card">
+          <div class="nisab-today-bar">
+            <span>نصاب الزكاة اليوم (85 جرام عيار 24)</span>
+            <strong class="font-mono">${fmt(nisabValue, cur)}</strong>
+          </div>
+          <div class="port-kpis-grid">
+            <div class="port-kpi">
+              <span>إجمالي قيمة الذهب</span>
+              <strong class="font-mono">${fmt(totalGoldVal, cur)}</strong>
+              <small>${total24kGrams.toFixed(2)} جم عيار 24</small>
             </div>
-            <div>
-              <span class="text-secondary font-xs">إجمالي الربح / الخسارة</span>
-              <div class="font-lg font-bold ${totalPlClass}">${totalPlSign}${fmt(totalPl, cur)} (${totalPlSign}${totalPlPercent.toFixed(1)}%)</div>
+            <div class="port-kpi">
+              <span>إجمالي الوعاء الزكوي</span>
+              <strong class="font-mono">${fmt(zakatBase, cur)}</strong>
+              <small>${totalCost > 0 ? `<span class="${totalPlClass}">ربح/خسارة: ${totalPlSign}${totalPlPercent.toFixed(1)}%</span>` : 'الذهب + النقود − الديون'}</small>
             </div>
           </div>
-          <div class="grid grid-cols-2 gap-3 pt-2 border-t">
-            <div>
-              <span class="text-secondary font-xs">الوزن المكافئ (عيار 24)</span>
-              <div class="font-bold">${total24kGrams.toFixed(2)} جرام</div>
-            </div>
-            <div>
-              <span class="text-secondary font-xs">إجمالي التكلفة</span>
-              <div class="font-bold">${fmt(totalCost, cur)}</div>
-            </div>
-          </div>
-          ${zakatHtml}
+          ${zakatStatusHtml}
+          <textarea id="zakatSummaryCopyText" hidden>${copyText}</textarea>
         </div>
       `;
     }
 
     if (listSlot) {
-      listSlot.innerHTML = items.length > 0 ? renderedItemsHtml : '<div class="text-center text-secondary py-4">لا توجد مقتنيات مضافة بعد. أضف استثماراتك لمتابعتها هنا.</div>';
+      listSlot.innerHTML = items.length > 0 ? renderedItemsHtml : '<div class="empty-port-msg">لا توجد مقتنيات ذهب مضافة بعد — أضف ذهبك أو أدخل أموالك النقدية لحساب الزكاة بدقة.</div>';
     }
   };
 
