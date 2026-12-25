@@ -460,4 +460,6 @@
         renderMarketStatusCard
     };
 
+    Object.assign(global, global.ForecastModule);
+
 })(window);

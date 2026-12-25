@@ -386,4 +386,6 @@
     checkFirebaseSave,
     savePriceToFirebase
   };
+
+  Object.assign(window, window.GoldAPI);
 })();
