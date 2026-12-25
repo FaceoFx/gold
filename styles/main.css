@@ -1973,3 +1973,27 @@ html[data-theme="light"] .footer-social-btn.fb:visited {
 @media (prefers-reduced-motion: reduce) {
   .credit-signature::before, .sig-shimmer, .signature-spark { animation: none !important; }
 }
+/* === Mobile Chart Bounds & Change Colors (v46) === */
+.chart-canvas-wrap {
+  position: relative !important;
+  width: 100% !important;
+  height: 148px !important;
+  overflow: hidden !important;
+  direction: ltr !important;
+  border-radius: 12px;
+}
+#goldChart {
+  width: 100% !important;
+  height: 100% !important;
+  max-width: 100% !important;
+  display: block !important;
+}
+.chart-stats-mini {
+  display: flex !important;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.change-cell.up { color: var(--up) !important; font-weight: 700; }
+.change-cell.dn { color: var(--down) !important; font-weight: 700; }
+.change-cell.nt { color: var(--txt3) !important; }

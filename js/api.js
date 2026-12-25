@@ -6,15 +6,15 @@
   let firebaseEnabled = false;
 
   try {
-    if (typeof firebase !== 'undefined' && window.CONFIG && window.CONFIG.firebase) {
+    if (typeof firebase !== 'undefined') {
       const firebaseConfig = {
-        apiKey: window.CONFIG.firebase.apiKey || "[REDACTED_API_KEY]",
-        authDomain: window.CONFIG.firebase.authDomain || "gold-price-tracker-688b8.firebaseapp.com",
-        databaseURL: window.CONFIG.firebase.databaseURL || "https://gold-price-tracker-688b8-default-rtdb.firebaseio.com",
-        projectId: window.CONFIG.firebase.projectId || "gold-price-tracker-688b8",
-        storageBucket: window.CONFIG.firebase.storageBucket || "gold-price-tracker-688b8.firebasestorage.app",
-        messagingSenderId: window.CONFIG.firebase.messagingSenderId || "777092415591",
-        appId: window.CONFIG.firebase.appId || "1:777092415591:web:61b02c8392357a923c54c2"
+        apiKey: "AIzaSyC-j_Kvjx-0_4tpZ04G6kNdsGyxa-UD-Xo",
+        authDomain: "gold-price-tracker-688b8.firebaseapp.com",
+        databaseURL: "https://gold-price-tracker-688b8-default-rtdb.firebaseio.com",
+        projectId: "gold-price-tracker-688b8",
+        storageBucket: "gold-price-tracker-688b8.firebasestorage.app",
+        messagingSenderId: "777092415591",
+        appId: "1:777092415591:web:61b02c8392357a923c54c2"
       };
 
       if (!firebase.apps.length) {
@@ -128,25 +128,55 @@
       } catch (e) {}
     }
 
+    // Layer 4: Firebase سريع fallback (latest hourly point from goldPrices)
+    if (!goldData && firebaseEnabled && pricesRef) {
+      try {
+        const fbPts = await loadFirebaseHistory(3);
+        if (fbPts && fbPts.length > 0) {
+          const lastP = fbPts[fbPts.length - 1].p;
+          const firstP = fbPts[0].p;
+          const ch = lastP - firstP;
+          const cp = firstP > 0 ? (ch / firstP) * 100 : 0;
+          goldData = { price: lastP, change: ch, changePct: cp };
+          src = 'Firebase سريع';
+        }
+      } catch (e) {}
+    }
+
     if (!goldData || !goldData.price || goldData.price < 100) {
       throw new Error('Failed to fetch gold price from all providers');
     }
 
-    // Preserve 6-hour rolling session close reference from original backup
+    // Accurate session reference: prefer real 24h/48h market history over stale localStorage _gpClose
     let ref = parseFloat(localStorage.getItem('_gpClose') || '0');
     let refTs = parseInt(localStorage.getItem('_gpCloseTs') || '0', 10);
     const now = Date.now();
     const sixHours = 6 * 60 * 60 * 1000;
     const savedLast = parseFloat(localStorage.getItem('_gp') || '0');
-    if (!ref || ref < 100 || now - refTs > sixHours) {
-      ref = savedLast > 100 ? savedLast : goldData.price;
+    const isStaleJump = ref > 100 && (Math.abs(goldData.price - ref) / ref) > 0.05;
+    if (!ref || ref < 100 || now - refTs > sixHours || isStaleJump) {
+      ref = (savedLast > 100 && Math.abs(goldData.price - savedLast) / savedLast <= 0.05) ? savedLast : goldData.price;
       try {
         localStorage.setItem('_gpClose', String(ref));
         localStorage.setItem('_gpCloseTs', String(now));
       } catch (_) {}
     }
-    const change = (goldData.change && Math.abs(goldData.change) > 0.0001) ? goldData.change : (goldData.price - ref);
-    const changePct = (goldData.changePct && Math.abs(goldData.changePct) > 0.0001) ? goldData.changePct : (ref > 0 ? (change / ref) * 100 : 0);
+
+    // If API didn't return change, check same-origin Yahoo history for real session delta
+    let change = (goldData.change && Math.abs(goldData.change) > 0.0001) ? goldData.change : null;
+    let changePct = (goldData.changePct && Math.abs(goldData.changePct) > 0.0001) ? goldData.changePct : null;
+    if (change === null && window.S && Array.isArray(window.S.history) && window.S.history.length >= 2) {
+      const h24 = window.S.history.filter(x => x && x.p > 100 && x.t >= now - 24 * 3600000);
+      const basePt = (h24.length >= 2 ? h24[0] : window.S.history[0]);
+      if (basePt && basePt.p > 100) {
+        change = goldData.price - basePt.p;
+        changePct = (change / basePt.p) * 100;
+      }
+    }
+    if (change === null) {
+      change = goldData.price - ref;
+      changePct = ref > 0 ? (change / ref) * 100 : 0;
+    }
 
     window._gp = goldData.price;
     window._gpClose = ref;
@@ -315,24 +345,65 @@
     return null;
   }
 
-  async function updateHistory() {
-    // 1. data/yahoo-gold.json
+  async function loadFirebaseHistory(daysBack = 3) {
+    if (!firebaseEnabled || !pricesRef) return [];
     try {
-      const repoData = await fetchRepoYahooFast(2500);
+      const pts = [];
+      const today = new Date();
+      for (let i = 0; i < daysBack; i++) {
+        const d = new Date(today);
+        d.setDate(d.getDate() - i);
+        const dateKey = d.toISOString().split('T')[0];
+        const snap = await window.withTimeout(pricesRef.child(dateKey).once('value'), 2500, null);
+        const dayData = snap && snap.val ? snap.val() : null;
+        if (dayData && typeof dayData === 'object') {
+          Object.keys(dayData).forEach(h => {
+            const item = dayData[h];
+            if (item && Number(item.price) > 100) {
+              pts.push({ t: Number(item.timestamp) || Date.now(), p: Number(item.price) });
+            }
+          });
+        }
+      }
+      return pts.sort((a, b) => a.t - b.t);
+    } catch (e) {
+      return [];
+    }
+  }
+
+  async function updateHistory() {
+    // 1. data/yahoo-gold.json (GitHub Actions same-origin mirror)
+    try {
+      const repoData = await (window.REPO_YAHOO_PRELOAD || fetchRepoYahooFast(2500));
       if (repoData && repoData.candles.length > 0) {
-        S.history = repoData.candles;
+        const merged = window.S && window.S.gold > 100
+          ? [...repoData.candles, { t: Date.now(), p: window.S.gold }]
+          : repoData.candles;
+        S.history = merged;
         S.chartSource = repoData.source;
-        S.historyQuality = repoData.candles.length >= 8 ? 'market' : 'limited';
+        S.historyQuality = merged.length >= 8 ? 'market' : 'limited';
         saveChartCache(repoData.candles, repoData.source);
-        return repoData;
+        return { candles: merged, source: repoData.source };
       }
     } catch (e) {}
 
-    // 2. local Yahoo cache
+    // 2. Firebase سريع (direct goldPrices history)
+    try {
+      const fbPts = await loadFirebaseHistory(3);
+      if (fbPts && fbPts.length >= 4) {
+        S.history = fbPts;
+        S.chartSource = 'Firebase سريع';
+        S.historyQuality = fbPts.length >= 8 ? 'market' : 'limited';
+        saveChartCache(fbPts, 'Firebase سريع محفوظة');
+        return { candles: fbPts, source: 'Firebase سريع' };
+      }
+    } catch (e) {}
+
+    // 3. local Yahoo/Firebase cache
     const cache = getChartCache();
     if (cache && cache.data && cache.data.length > 0) {
       S.history = cache.data;
-      S.chartSource = cleanChartSourceLabel(cache.source || 'بيانات محلية');
+      S.chartSource = cleanChartSourceLabel(cache.source || 'Firebase سريع محفوظة');
       S.historyQuality = cache.data.length >= 8 ? 'cached_market' : 'limited';
       return {
         candles: cache.data,

@@ -221,6 +221,19 @@
         if (typeof updateHistory === 'function') {
           await updateHistory();
         }
+        // Reconcile 24h session change against real market history if API didn't provide it or cache was stale (>5%)
+        if (Array.isArray(S.history) && S.history.length >= 2) {
+          const curPct = Math.abs(S.goldChangePct || 0);
+          if (curPct < 0.0001 || curPct > 5) {
+            const cutoff24 = Date.now() - 24 * 3600000;
+            const h24 = S.history.filter(x => x && x.p > 100 && x.t >= cutoff24);
+            const basePt = h24.length >= 2 ? h24[0] : S.history[0];
+            if (basePt && basePt.p > 100) {
+              S.goldChange = S.gold - basePt.p;
+              S.goldChangePct = (S.goldChange / basePt.p) * 100;
+            }
+          }
+        }
         renderAll();
       } catch (e) {}
     }
@@ -278,6 +291,19 @@
         }
         if (typeof updateHistory === 'function') {
           await updateHistory();
+        }
+        // Reconcile 24h session change against real market history if API didn't provide it or cache was stale (>5%)
+        if (Array.isArray(S.history) && S.history.length >= 2) {
+          const curPct = Math.abs(S.goldChangePct || 0);
+          if (curPct < 0.0001 || curPct > 5) {
+            const cutoff24 = Date.now() - 24 * 3600000;
+            const h24 = S.history.filter(x => x && x.p > 100 && x.t >= cutoff24);
+            const basePt = h24.length >= 2 ? h24[0] : S.history[0];
+            if (basePt && basePt.p > 100) {
+              S.goldChange = S.gold - basePt.p;
+              S.goldChangePct = (S.goldChange / basePt.p) * 100;
+            }
+          }
         }
         if (typeof checkFirebaseSave === 'function') {
           checkFirebaseSave();

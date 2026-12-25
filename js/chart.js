@@ -6,11 +6,13 @@
 
   function ctxSize(c) {
     const dpr = window.devicePixelRatio || 1;
-    const rect = c.getBoundingClientRect();
-    c.width = Math.max(1, Math.round(rect.width * dpr));
-    c.height = Math.max(1, Math.round(rect.height * dpr));
-    c.style.width = rect.width + 'px';
-    c.style.height = rect.height + 'px';
+    const wrap = getWrap(c);
+    const w = Math.max(120, Math.floor((wrap ? wrap.clientWidth : c.clientWidth) || 300));
+    const h = Math.max(80, Math.floor((wrap ? wrap.clientHeight : c.clientHeight) || 148));
+    c.width = Math.round(w * dpr);
+    c.height = Math.round(h * dpr);
+    c.style.width = '100%';
+    c.style.height = '100%';
     return dpr;
   }
 
@@ -320,4 +322,10 @@
   window.setChartUnit = setChartUnit;
   window.drawGoldChart = drawGoldChart;
   window.bindGoldChartEvents = bindGoldChartEvents;
+
+  let _resizeTO = null;
+  window.addEventListener('resize', function () {
+    clearTimeout(_resizeTO);
+    _resizeTO = setTimeout(drawGoldChart, 120);
+  });
 })();
