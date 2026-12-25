@@ -2341,3 +2341,133 @@ html[data-theme="light"] .fc14-meter {
 }
 :root { --bg: #071114; }
 html[data-theme="light"] { --bg: #faf7f0; }
+
+/* === Animated Orbiting Gold Timer Bar & Live Source Pill (v49) === */
+.timer-ring-compact {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 12px !important;
+  flex-wrap: wrap;
+  padding: 12px 14px !important;
+  border-radius: 18px !important;
+  background: linear-gradient(135deg, rgba(214, 167, 70, 0.08), rgba(62, 230, 166, 0.035)) !important;
+  border: 1px solid rgba(255, 215, 122, 0.2) !important;
+}
+.timer-right-group {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.timer-ring-svg-wrap {
+  position: relative !important;
+  width: 50px !important;
+  height: 50px !important;
+  display: grid !important;
+  place-items: center !important;
+  flex-shrink: 0;
+  border-radius: 50%;
+  box-shadow: 0 0 18px rgba(255, 215, 122, 0.22);
+  animation: timerGlowPulse 2.4s ease-in-out infinite;
+}
+.timer-orbit {
+  position: absolute;
+  inset: -3px;
+  border-radius: 50%;
+  background: conic-gradient(from 0deg, transparent 0deg 260deg, rgba(255, 235, 165, 0.9) 330deg, transparent 360deg);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 1px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 1px));
+  animation: timerOrbitSpin 3.2s linear infinite;
+  pointer-events: none;
+}
+.ring-svg {
+  width: 46px !important;
+  height: 46px !important;
+  transform: rotate(-90deg);
+}
+.ring-fill {
+  stroke: url(#timerGoldGrad) !important;
+  transition: stroke-dashoffset 0.9s linear !important;
+  filter: drop-shadow(0 0 4px rgba(255, 215, 122, 0.6));
+}
+.ring-num {
+  color: var(--gold-xl) !important;
+  font-size: 14px !important;
+  font-weight: 800 !important;
+}
+.timer-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  text-align: right;
+}
+.timer-text {
+  font-size: 12.5px !important;
+  font-weight: 800 !important;
+  color: var(--txt) !important;
+}
+.timer-sub {
+  font-size: 11px;
+  color: var(--txt3);
+  font-family: var(--font-mono);
+}
+.timer-meta-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.timer-src-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  color: var(--txt2);
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--line);
+}
+.timer-src-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--up);
+  box-shadow: 0 0 8px var(--up);
+  animation: timerGlowPulse 1.6s ease-in-out infinite;
+}
+.timer-quick-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 215, 122, 0.35);
+  background: linear-gradient(135deg, rgba(255, 215, 122, 0.16), rgba(214, 167, 70, 0.08));
+  color: var(--gold-xl);
+  font-family: var(--font-main);
+  font-size: 11.5px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.18s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+.timer-quick-btn:hover {
+  transform: translateY(-1px);
+  border-color: var(--gold-l);
+  box-shadow: 0 6px 16px rgba(214, 167, 70, 0.25);
+}
+html[data-theme="light"] .timer-src-pill { background: rgba(180, 83, 9, 0.06); }
+html[data-theme="light"] .timer-quick-btn { background: rgba(180, 83, 9, 0.1); color: var(--gold-xl); }
+@keyframes timerOrbitSpin {
+  to { transform: rotate(360deg); }
+}
+@keyframes timerGlowPulse {
+  0%, 100% { opacity: 0.85; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.04); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .timer-orbit, .timer-ring-svg-wrap, .timer-src-dot { animation: none !important; }
+}

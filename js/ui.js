@@ -145,14 +145,34 @@
                 </div>
             </div>
             <div class="timer-ring-compact">
-                <div class="timer-ring-svg-wrap">
-                    <svg class="ring-svg" viewBox="0 0 36 36">
-                        <path class="ring-bg" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
-                        <path id="ringCompact" class="ring-fill" stroke-dasharray="100, 100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
-                    </svg>
-                    <span id="ringNum" class="ring-num">${window.S.timerSec}</span>
+                <div class="timer-right-group">
+                    <div class="timer-ring-svg-wrap">
+                        <span class="timer-orbit" aria-hidden="true"></span>
+                        <svg class="ring-svg" viewBox="0 0 36 36">
+                            <defs>
+                                <linearGradient id="timerGoldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#fff6c9"/>
+                                    <stop offset="50%" stop-color="#ffd77a"/>
+                                    <stop offset="100%" stop-color="#d6a746"/>
+                                </linearGradient>
+                            </defs>
+                            <path class="ring-bg" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                            <path id="ringCompact" class="ring-fill" stroke="url(#timerGoldGrad)" stroke-dasharray="100, 100" stroke-dashoffset="0" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                        </svg>
+                        <span id="ringNum" class="ring-num">${window.S.timerSec}</span>
+                    </div>
+                    <div class="timer-info">
+                        <span class="timer-text">تحديث تلقائي كل 30 ثانية</span>
+                        <span class="timer-sub">آخر تحديث: ${window.S.lastUpdate ? window.S.lastUpdate.toLocaleTimeString('ar-SA', {hour:'2-digit', minute:'2-digit', second:'2-digit'}) : 'الآن'}</span>
+                    </div>
                 </div>
-                <span class="timer-text">تحديث تلقائي كل 30 ثانية</span>
+                <div class="timer-meta-left">
+                    <span class="timer-src-pill" title="مصدر السعر المباشر"><span class="timer-src-dot"></span>${escapeHtml(window.S.dataSource || 'بث مباشر')}</span>
+                    <button type="button" class="timer-quick-btn" onclick="manualRefresh()" title="تحديث فوري" aria-label="تحديث فوري">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+                        <span>تحديث</span>
+                    </button>
+                </div>
             </div>
         `;
 
