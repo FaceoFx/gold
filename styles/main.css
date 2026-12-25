@@ -2906,28 +2906,26 @@ html[data-theme="light"] .portfolio-item-card { background: rgba(180, 83, 9, 0.0
   #weekCompareSlot { order: 5; }
   #forecastSlot { order: 6; }
 }
-/* === Mobile: Place Refresh & Share Card Directly After Karat Table (v57) === */
-@media (max-width: 859px) {
-  #mainContent {
-    display: flex !important;
-    flex-direction: column !important;
-  }
-  #mainContent > .controls-header { order: 1; }
-  #mainContent > .tab-views { display: contents !important; }
-  #view-gram.active:not([hidden]) { display: contents !important; }
-  #view-gram > .table-responsive { order: 2; }
-  .tab-view:not(#view-gram) { order: 2; }
-  #mainContent > .content-footer {
-    order: 3;
-    margin: 14px 0 6px !important;
-    padding-top: 12px !important;
-    border-top: 1px solid var(--line);
-  }
-  #silverCard { order: 4; }
-  .gold-bullion-hdr { order: 5; }
-  #bullionGrid { order: 6; }
-  #references { order: 7; }
-  #mainContent > .ref-grid { order: 8; }
-  #notes { order: 9; }
-  #mainContent > .notes { order: 10; }
+/* === Place Refresh & Share Card Directly After Karat Table on PC & Mobile (v58) === */
+#mainContent {
+  display: flex !important;
+  flex-direction: column !important;
 }
+#mainContent > .controls-header { order: 1; }
+#mainContent > .tab-views { display: contents !important; }
+#view-gram.active:not([hidden]) { display: contents !important; }
+#view-gram > .table-responsive { order: 2; }
+.tab-view:not(#view-gram) { order: 2; }
+#mainContent > .content-footer {
+  order: 3;
+  margin: 14px 0 6px !important;
+  padding-top: 12px !important;
+  border-top: 1px solid var(--line);
+}
+#silverCard { order: 4; }
+.gold-bullion-hdr { order: 5; }
+#bullionGrid { order: 6; }
+#references { order: 7; }
+#mainContent > .ref-grid { order: 8; }
+#notes { order: 9; }
+#mainContent > .notes { order: 10; }

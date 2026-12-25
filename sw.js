@@ -1,4 +1,4 @@
-const CACHE_NAME = 'gold-price-v57-ultra-premium';
+const CACHE_NAME = 'gold-price-v58-ultra-premium';
 
 const PRECACHE_ASSETS = [
   './index.html',
