@@ -2264,3 +2264,80 @@ html[data-theme="light"] .fc14-reasons { background: rgba(180, 83, 9, 0.04) !imp
 @media (prefers-reduced-motion: reduce) {
   .ticker-track { animation: none !important; }
 }
+/* === Dark/Light Theme Parity, Market Card & Forecast Meter Polish (v48) === */
+html { background-color: var(--bg); }
+.market-status-card {
+  background: linear-gradient(155deg, rgba(16, 28, 32, 0.94), rgba(10, 18, 21, 0.97)) !important;
+  border: 1px solid rgba(255, 215, 122, 0.2) !important;
+  color: var(--txt) !important;
+  box-shadow: var(--shadow) !important;
+}
+.market-status-card.market-open {
+  border-color: rgba(62, 230, 166, 0.32) !important;
+  background: linear-gradient(155deg, rgba(14, 34, 30, 0.94), rgba(10, 18, 21, 0.97)) !important;
+}
+.market-status-card.market-closed {
+  border-color: rgba(255, 111, 126, 0.32) !important;
+  background: linear-gradient(155deg, rgba(32, 18, 22, 0.94), rgba(12, 16, 20, 0.97)) !important;
+}
+.market-status-card .msc-title { color: var(--txt) !important; font-weight: 800; }
+.market-status-card .msc-clock { color: var(--txt2) !important; }
+.market-status-card .msc-box {
+  background: rgba(255, 255, 255, 0.05) !important;
+  border: 1px solid rgba(255, 215, 122, 0.18) !important;
+}
+.market-status-card .msc-num { color: var(--gold-xl) !important; }
+.market-status-card .msc-lbl { color: var(--txt2) !important; }
+html[data-theme="light"] .market-status-card {
+  background: linear-gradient(155deg, #ffffff, #fcf8ee) !important;
+  border: 1px solid rgba(180, 83, 9, 0.2) !important;
+  color: var(--txt) !important;
+}
+html[data-theme="light"] .market-status-card.market-closed {
+  background: linear-gradient(155deg, #fffafa, #fef2f2) !important;
+  border-color: rgba(220, 38, 38, 0.22) !important;
+}
+html[data-theme="light"] .market-status-card.market-open {
+  background: linear-gradient(155deg, #f8fffc, #ecfdf5) !important;
+  border-color: rgba(5, 150, 105, 0.22) !important;
+}
+html[data-theme="light"] .market-status-card .msc-box {
+  background: rgba(180, 83, 9, 0.05) !important;
+  border-color: rgba(180, 83, 9, 0.15) !important;
+}
+html[data-theme="light"] .market-status-card .msc-num { color: var(--gold-xl) !important; }
+
+/* Fix Forecast Confidence Bar Width & Alignment */
+.fc14-prob {
+  width: 100% !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  gap: 8px !important;
+}
+.fc14-prob-text {
+  width: 100% !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+}
+.fc14-meter {
+  width: 100% !important;
+  display: block !important;
+  height: 9px !important;
+  border-radius: 999px !important;
+  background: rgba(255, 255, 255, 0.1) !important;
+  border: 1px solid var(--line) !important;
+  overflow: hidden !important;
+}
+html[data-theme="light"] .fc14-meter {
+  background: rgba(0, 0, 0, 0.08) !important;
+}
+.fc14-meter-fill {
+  display: block !important;
+  height: 100% !important;
+  min-width: 8px;
+}
+:root { --bg: #071114; }
+html[data-theme="light"] { --bg: #faf7f0; }
