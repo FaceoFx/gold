@@ -43,7 +43,7 @@ window.S = {
   cur: localStorage.getItem('_gCur') || 'SAR',
   tab: 'gram',
   chartHours: 48,
-  chartUnit: 'oz',
+  chartUnit: 'g24',
   calcMode: 'buy',
   initialized: false,
   lastUpdate: null,
@@ -107,7 +107,7 @@ window.fmt = function (v, curKey) {
   const c = typeof curKey === 'object' ? curKey : (window.CURRENCIES[curKey] || window.CURRENCIES.SAR);
   const dec = c && typeof c.dec === 'number' ? c.dec : 2;
   const num = Number(v);
-  const formatted = num.toLocaleString('ar-SA', {
+  const formatted = num.toLocaleString('en-US', {
     minimumFractionDigits: dec,
     maximumFractionDigits: dec
   });

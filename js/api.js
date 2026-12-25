@@ -84,22 +84,36 @@
   }
 
   async function fetchGoldPrice() {
-    const p1 = tryFetch('https://api.gold-api.com/price/XAU', 7000).catch(() => null);
-    const p2 = tryFetch('https://api.gold-api.com/price/XAG', 6000).catch(() => null);
-    const p3 = tryFetch('https://api.coingecko.com/api/v3/simple/price?ids=pax-gold&vs_currencies=usd&include_24hr_change=true', 7000).catch(() => null);
-
-    const [resXau, resXag, resPax] = await Promise.all([p1, p2, p3]);
-
+    // Layer 1: Fast primary source (gold-api.com XAU) — avoids CoinGecko 429 spam unless needed
     let src = 'gold-api.com';
-    let goldData = parsePrice(resXau);
-    if (!goldData) {
-      goldData = parsePrice(resPax);
-      if (goldData) src = 'CoinGecko PAXG';
-    }
-    const silverData = parsePrice(resXag);
+    let goldData = null;
 
+    try {
+      const resXau = await tryFetch('https://api.gold-api.com/price/XAU', 5500);
+      goldData = parsePrice(resXau);
+    } catch (e) {}
+
+    // Non-blocking background Silver fetch (never blocks gold rendering)
+    tryFetch('https://api.gold-api.com/price/XAG', 4000).then(resXag => {
+      const s = parsePrice(resXag);
+      if (s && s.price > 1) {
+        window.S.silver = s.price;
+        try { localStorage.setItem('_sp', String(s.price)); } catch (_) {}
+        if (window.S.initialized && typeof window.renderKarats === 'function') window.renderKarats();
+      }
+    }).catch(() => {});
+
+    // Layer 2: CoinGecko PAXG fallback (only if Layer 1 failed)
     if (!goldData) {
-      // Graceful fallback to same-origin Yahoo GitHub JSON if live APIs are unreachable
+      try {
+        const resPax = await tryFetch('https://api.coingecko.com/api/v3/simple/price?ids=pax-gold&vs_currencies=usd&include_24hr_change=true', 6200);
+        goldData = parsePrice(resPax);
+        if (goldData) src = 'CoinGecko PAXG';
+      } catch (e) {}
+    }
+
+    // Layer 3: Same-origin Yahoo GitHub JSON fallback (always available on GitHub Pages)
+    if (!goldData) {
       try {
         const repoSet = await (window.REPO_YAHOO_PRELOAD || fetchRepoYahooFast(3000));
         if (repoSet && repoSet.candles && repoSet.candles.length >= 2) {
@@ -114,37 +128,53 @@
       } catch (e) {}
     }
 
-    if (!goldData) {
+    if (!goldData || !goldData.price || goldData.price < 100) {
       throw new Error('Failed to fetch gold price from all providers');
     }
 
+    // Preserve 6-hour rolling session close reference from original backup
+    let ref = parseFloat(localStorage.getItem('_gpClose') || '0');
+    let refTs = parseInt(localStorage.getItem('_gpCloseTs') || '0', 10);
+    const now = Date.now();
+    const sixHours = 6 * 60 * 60 * 1000;
+    const savedLast = parseFloat(localStorage.getItem('_gp') || '0');
+    if (!ref || ref < 100 || now - refTs > sixHours) {
+      ref = savedLast > 100 ? savedLast : goldData.price;
+      try {
+        localStorage.setItem('_gpClose', String(ref));
+        localStorage.setItem('_gpCloseTs', String(now));
+      } catch (_) {}
+    }
+    const change = (goldData.change && Math.abs(goldData.change) > 0.0001) ? goldData.change : (goldData.price - ref);
+    const changePct = (goldData.changePct && Math.abs(goldData.changePct) > 0.0001) ? goldData.changePct : (ref > 0 ? (change / ref) * 100 : 0);
+
     window._gp = goldData.price;
-    window._gpClose = goldData.price - (goldData.change || 0);
+    window._gpClose = ref;
 
     return {
       gold: goldData.price,
-      silver: silverData ? silverData.price : null,
-      change: goldData.change,
-      changePct: goldData.changePct,
+      silver: window.S.silver || null,
+      change: change,
+      changePct: changePct,
       src: src,
-      timestamp: Date.now()
+      timestamp: now
     };
   }
 
   async function fetchFxRates() {
     try {
-      const data = await tryFetch('https://open.er-api.com/v6/latest/USD', 4000);
+      const data = await tryFetch('https://open.er-api.com/v6/latest/USD', 4500);
       if (data && data.rates) return data.rates;
-    } catch (e) {
-      // fallback
-    }
+    } catch (e) {}
 
     try {
-      const data2 = await tryFetch('https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json', 4000);
-      if (data2 && data2.usd) return data2.usd;
-    } catch (e2) {
-      // fallback
-    }
+      const data2 = await tryFetch('https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json', 4500);
+      if (data2 && data2.usd) {
+        const out = {};
+        Object.keys(data2.usd).forEach(k => { out[k.toUpperCase()] = data2.usd[k]; });
+        return out;
+      }
+    } catch (e2) {}
 
     return null;
   }

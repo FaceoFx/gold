@@ -272,24 +272,32 @@
             reasonsHtml = pred.reasons.map(r => `<li>${r}</li>`).join('');
         }
 
+        const curKey = (global.S && global.S.cur) || 'SAR';
+        const curObj = (global.CURRENCIES && global.CURRENCIES[curKey]) || { rate: 3.75, symbol: 'ر.س', dec: 2 };
+        const curRate = curObj.rate || 3.75;
+        const curSym = curObj.symbol || 'ر.س';
+        const target21Local = global.gramPrice ? global.gramPrice(Number(pred.targetXau || 0), curKey, 21 / 24) : 0;
+        const ema21Local = global.gramPrice ? global.gramPrice(Number(pred.target21 || 0), curKey, 21 / 24) : 0;
+        const targetOzLocal = Number(pred.targetXau || 0) * curRate;
+
         return `
             <div class="forecast-card-v14 ${dirClass}">
                 <div class="fc14-head">
-                    <span class="fc14-title">التوقع الذكي (قصير المدى)</span>
+                    <span class="fc14-title">التوقع الذكي (24 ساعة)</span>
                     <span class="fc14-badge ${dirClass}">${pred.arrow} ${pred.directionAr}</span>
                 </div>
                 <div class="fc14-main">
                     <div class="fc14-metric">
-                        <span class="fc14-label">السعر المستهدف (أونصة)</span>
-                        <span class="fc14-val">$${pred.targetXau}</span>
+                        <span class="fc14-label">هدف جرام عيار 21</span>
+                        <span class="fc14-val">${global.fmt ? global.fmt(target21Local, curKey) : target21Local.toFixed(2) + ' ' + curSym}</span>
                     </div>
                     <div class="fc14-metric">
-                        <span class="fc14-label">المقابل التقديري (SAR)</span>
-                        <span class="fc14-val">${pred.expectedSAR} ر.س</span>
+                        <span class="fc14-label">هدف الأونصة (${curKey})</span>
+                        <span class="fc14-val">${global.fmt ? global.fmt(targetOzLocal, curKey) : targetOzLocal.toFixed(2) + ' ' + curSym}</span>
                     </div>
                     <div class="fc14-metric">
-                        <span class="fc14-label">مستوى EMA21</span>
-                        <span class="fc14-val">$${pred.target21}</span>
+                        <span class="fc14-label">متوسط EMA21 (عيار 21)</span>
+                        <span class="fc14-val">${global.fmt ? global.fmt(ema21Local, curKey) : ema21Local.toFixed(2) + ' ' + curSym}</span>
                     </div>
                 </div>
                 <div class="fc14-prob">

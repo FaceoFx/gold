@@ -20,16 +20,17 @@
     const pts = (S.history || [])
       .filter(function (h) { return h.t >= cutoff; })
       .sort(function (a, b) { return a.t - b.t; });
-    const unit = S.chartUnit || 'oz';
+    const unit = S.chartUnit || 'g24';
+    const curObj = CURRENCIES[S.cur] || CURRENCIES.SAR;
+    const rate = curObj ? curObj.rate : 3.75;
+    const sym = (curObj && curObj.symbol) || S.cur;
     return pts.map(function (h) {
-      let price = h.p;
-      let label = '$';
+      let price = h.p * rate;
+      let label = sym;
       if (unit === 'g24') {
         price = gramPrice(h.p, S.cur, 1);
-        label = (CURRENCIES[S.cur] && CURRENCIES[S.cur].symbol) || S.cur;
       } else if (unit === 'g21') {
         price = gramPrice(h.p, S.cur, 21 / 24);
-        label = (CURRENCIES[S.cur] && CURRENCIES[S.cur].symbol) || S.cur;
       }
       return { t: h.t, p: price, label: label };
     });

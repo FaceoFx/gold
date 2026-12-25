@@ -98,8 +98,11 @@
         const heroCard = document.getElementById('heroCard');
         if (!heroCard) return;
 
-        const curObj = window.CURRENCIES[window.S.cur] || window.CURRENCIES['USD'];
+        const curObj = window.CURRENCIES[window.S.cur] || window.CURRENCIES['SAR'];
         const ounceLocal = window.S.gold * curObj.rate;
+        const gram24Local = window.gramPrice(window.S.gold, window.S.cur, 1);
+        const gram21Local = window.gramPrice(window.S.gold, window.S.cur, 21 / 24);
+        const diffGram24 = (window.S.goldChange || 0) * (curObj.rate / window.OZ);
         const changeClass = window.S.goldChange > 0 ? 'up' : window.S.goldChange < 0 ? 'dn' : 'nt';
         const changeSign = window.S.goldChange > 0 ? '+' : '';
         const tickClass = window.S.prevGold !== null ? (window.S.gold > window.S.prevGold ? 'price-tick-up' : window.S.gold < window.S.prevGold ? 'price-tick-dn' : '') : '';
@@ -107,13 +110,13 @@
         heroCard.innerHTML = `
             <div class="hero-top">
                 <div class="hero-title-group">
-                    <span class="hero-label">سعر الأونصة عالمياً (XAU/USD)</span>
-                    <span class="badge ${changeClass}">${changeSign}${window.S.goldChange.toFixed(2)} (${changeSign}${window.S.goldChangePct.toFixed(2)}%)</span>
+                    <span class="hero-label">سعر جرام الذهب عيار 24 (${curObj.name})</span>
+                    <span class="badge ${changeClass}">${changeSign}${diffGram24.toFixed(curObj.dec || 2)} ${curObj.symbol} (${changeSign}${(window.S.goldChangePct || 0).toFixed(2)}%)</span>
                 </div>
             </div>
             <div class="hero-price-wrap ${tickClass}">
-                <div class="hero-price">$${window.S.gold.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
-                <div class="hero-subprice">≈ ${window.fmt(ounceLocal, window.S.cur)}</div>
+                <div class="hero-price">${window.fmt(gram24Local, window.S.cur)}</div>
+                <div class="hero-subprice">عيار 21: <strong>${window.fmt(gram21Local, window.S.cur)}</strong> · الأونصة: <strong>${window.fmt(ounceLocal, window.S.cur)}</strong></div>
             </div>
             <div class="chart-box">
                 <div class="chart-toolbar">
@@ -124,9 +127,9 @@
                         <button class="${window.S.chartHours === 48 ? 'active' : ''}" onclick="setChartTimeframe(48)">48س</button>
                     </div>
                     <div class="chart-units" id="chartUnits">
-                        <button class="${window.S.chartUnit === 'oz' ? 'active' : ''}" onclick="setChartUnit('oz')">أونصة $</button>
                         <button class="${window.S.chartUnit === 'g24' ? 'active' : ''}" onclick="setChartUnit('g24')">جرام 24</button>
                         <button class="${window.S.chartUnit === 'g21' ? 'active' : ''}" onclick="setChartUnit('g21')">جرام 21</button>
+                        <button class="${window.S.chartUnit === 'oz' ? 'active' : ''}" onclick="setChartUnit('oz')">أونصة (${curObj.symbol})</button>
                     </div>
                 </div>
                 <div class="chart-canvas-wrap">
@@ -157,8 +160,8 @@
             const stats = window.getChartStats();
             const statHigh = document.getElementById('statHigh');
             const statLow = document.getElementById('statLow');
-            if (statHigh) statHigh.textContent = stats.high ? `$${stats.high.toLocaleString('en-US', {maximumFractionDigits:2})}` : '--';
-            if (statLow) statLow.textContent = stats.low ? `$${stats.low.toLocaleString('en-US', {maximumFractionDigits:2})}` : '--';
+            if (statHigh) statHigh.textContent = stats.high ? window.fmt(stats.high, window.S.cur) : '--';
+            if (statLow) statLow.textContent = stats.low ? window.fmt(stats.low, window.S.cur) : '--';
         }
 
         if (window.drawGoldChart) {
@@ -222,7 +225,7 @@
                             </div>
                             <div class="silver-item">
                                 <span class="s-lbl">أونصة</span>
-                                <span class="s-val font-mono">$${window.S.silver.toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2})} (${window.fmt(silverOzLocal, window.S.cur)})</span>
+                                <span class="s-val font-mono">${window.fmt(silverOzLocal, window.S.cur)}</span>
                             </div>
                         </div>
                     </div>
