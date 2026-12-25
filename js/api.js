@@ -84,17 +84,35 @@
   }
 
   async function fetchGoldPrice() {
-    const p1 = tryFetch('https://api.gold-api.com/price/XAU', 4000).catch(() => null);
-    const p2 = tryFetch('https://api.gold-api.com/price/XAG', 4000).catch(() => null);
-    const p3 = tryFetch('https://api.coingecko.com/api/v3/simple/price?ids=pax-gold&vs_currencies=usd&include_24hr_change=true', 4000).catch(() => null);
+    const p1 = tryFetch('https://api.gold-api.com/price/XAU', 7000).catch(() => null);
+    const p2 = tryFetch('https://api.gold-api.com/price/XAG', 6000).catch(() => null);
+    const p3 = tryFetch('https://api.coingecko.com/api/v3/simple/price?ids=pax-gold&vs_currencies=usd&include_24hr_change=true', 7000).catch(() => null);
 
     const [resXau, resXag, resPax] = await Promise.all([p1, p2, p3]);
 
+    let src = 'gold-api.com';
     let goldData = parsePrice(resXau);
     if (!goldData) {
       goldData = parsePrice(resPax);
+      if (goldData) src = 'CoinGecko PAXG';
     }
     const silverData = parsePrice(resXag);
+
+    if (!goldData) {
+      // Graceful fallback to same-origin Yahoo GitHub JSON if live APIs are unreachable
+      try {
+        const repoSet = await (window.REPO_YAHOO_PRELOAD || fetchRepoYahooFast(3000));
+        if (repoSet && repoSet.data && repoSet.data.length >= 2) {
+          const pts = repoSet.data;
+          const lastP = pts[pts.length - 1].p;
+          const firstP = pts[0].p;
+          const ch = lastP - firstP;
+          const cp = firstP > 0 ? (ch / firstP) * 100 : 0;
+          goldData = { price: lastP, change: ch, changePct: cp };
+          src = 'Yahoo GitHub Auto';
+        }
+      } catch (e) {}
+    }
 
     if (!goldData) {
       throw new Error('Failed to fetch gold price from all providers');
@@ -108,6 +126,7 @@
       silver: silverData ? silverData.price : null,
       change: goldData.change,
       changePct: goldData.changePct,
+      src: src,
       timestamp: Date.now()
     };
   }

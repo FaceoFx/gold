@@ -206,8 +206,10 @@
         const cachedSilver = localStorage.getItem('_sp');
         if (cachedGold) {
           const parsed = parseFloat(cachedGold);
-          if (!isNaN(parsed) && parsed > 0) {
+          if (!isNaN(parsed) && parsed > 100) {
             S.gold = parsed;
+            S.dataSource = 'آخر سعر محفوظ';
+            S.initialized = true;
           }
         }
         if (cachedSilver) {
