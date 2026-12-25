@@ -248,136 +248,178 @@
     }
   };
 
-  // --- 3. GENERATE SHARE CARD ---
+  // --- 3. GENERATE SHARE CARD (with instant luxury preview modal) ---
   window.generateShareCard = async function() {
+    if (!window.S || !window.S.gold) {
+      if (typeof window.showToast === 'function') window.showToast('يرجى انتظار تحميل الأسعار أولاً', 'error');
+      return;
+    }
+
+    const cur = window.S.cur || 'SAR';
+    const curObj = (window.CURRENCIES && window.CURRENCIES[cur]) || { rate: 3.75, symbol: 'ر.س', name: 'ريال سعودي', dec: 2 };
+    const fmt = window.fmt || ((v) => `${Number(v).toFixed(2)} ${curObj.symbol}`);
+    const g24 = window.gramPrice(window.S.gold, cur, 1);
+    const g22 = window.gramPrice(window.S.gold, cur, 22 / 24);
+    const g21 = window.gramPrice(window.S.gold, cur, 21 / 24);
+    const g18 = window.gramPrice(window.S.gold, cur, 18 / 24);
+    const ozLocal = window.S.gold * curObj.rate;
+    const silGram = window.S.silver ? window.gramPrice(window.S.silver, cur, 1) : null;
+
     const canvas = document.createElement('canvas');
     canvas.width = 1080;
     canvas.height = 1350;
     const ctx = canvas.getContext('2d');
 
-    // Background gradient
+    // Deep obsidian-emerald gradient background
     const bgGrad = ctx.createLinearGradient(0, 0, 1080, 1350);
-    bgGrad.addColorStop(0, '#0d1117');
-    bgGrad.addColorStop(0.5, '#161b22');
-    bgGrad.addColorStop(1, '#0b0e14');
+    bgGrad.addColorStop(0, '#071114');
+    bgGrad.addColorStop(0.5, '#0f1f24');
+    bgGrad.addColorStop(1, '#081012');
     ctx.fillStyle = bgGrad;
     ctx.fillRect(0, 0, 1080, 1350);
 
+    // Subtle top gold glow
+    const glow = ctx.createRadialGradient(540, 260, 40, 540, 260, 520);
+    glow.addColorStop(0, 'rgba(214, 167, 70, 0.22)');
+    glow.addColorStop(1, 'rgba(214, 167, 70, 0)');
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, 1080, 1350);
+
     // Gold border frame
-    ctx.strokeStyle = '#d4af37';
+    ctx.strokeStyle = '#d6a746';
     ctx.lineWidth = 6;
     ctx.strokeRect(30, 30, 1020, 1290);
-
-    ctx.strokeStyle = 'rgba(212, 175, 55, 0.3)';
+    ctx.strokeStyle = 'rgba(255, 215, 122, 0.28)';
     ctx.lineWidth = 2;
-    ctx.strokeRect(42, 42, 996, 1266);
+    ctx.strokeRect(44, 44, 992, 1262);
 
     // Header Title
-    ctx.fillStyle = '#d4af37';
-    ctx.font = 'bold 54px Arial, sans-serif';
+    ctx.fillStyle = '#ffd77a';
+    ctx.font = 'bold 52px "IBM Plex Sans Arabic", Tahoma, Arial, sans-serif';
     ctx.textAlign = 'center';
     ctx.fillText('بورصة الذهب بالمنطقة الشرقية', 540, 130);
 
-    // Riyadh Date & Time
+    // Date & Time
     const now = new Date();
-    const dateStr = now.toLocaleDateString('ar-SA', { calendar: 'gregorian', year: 'numeric', month: 'long', day: 'numeric' });
+    const dateStr = now.toLocaleDateString('ar-SA', { year: 'numeric', month: 'long', day: 'numeric' });
     const timeStr = now.toLocaleTimeString('ar-SA', { hour: '2-digit', minute: '2-digit' });
-    ctx.fillStyle = '#8b949e';
-    ctx.font = '32px Arial, sans-serif';
-    ctx.fillText(`${dateStr}  ·  ${timeStr}`, 540, 190);
-
-    const gold = window.S && window.S.gold ? window.S.gold : { g24: 0, g22: 0, g21: 0, g18: 0, oz: 0 };
-    const cur = window.S && window.S.cur ? window.S.cur : 'SAR';
-    const fmt = window.fmt || ((v) => v);
+    ctx.fillStyle = '#b8c7bd';
+    ctx.font = '30px "IBM Plex Sans Arabic", Tahoma, Arial, sans-serif';
+    ctx.fillText(`${dateStr}  ·  ${timeStr}  ·  ${curObj.name}`, 540, 192);
 
     // Highlight Box: 24K & Ounce
-    ctx.fillStyle = 'rgba(212, 175, 55, 0.1)';
-    ctx.fillRect(80, 240, 920, 220);
-    ctx.strokeStyle = '#d4af37';
-    ctx.lineWidth = 2;
-    ctx.strokeRect(80, 240, 920, 220);
+    ctx.fillStyle = 'rgba(214, 167, 70, 0.13)';
+    ctx.fillRect(80, 240, 920, 230);
+    ctx.strokeStyle = '#ffd77a';
+    ctx.lineWidth = 2.5;
+    ctx.strokeRect(80, 240, 920, 230);
 
-    ctx.fillStyle = '#8b949e';
-    ctx.font = '28px Arial, sans-serif';
-    ctx.fillText('سعر جرام عيار 24 الأساسي', 540, 300);
+    ctx.fillStyle = '#b8c7bd';
+    ctx.font = '30px "IBM Plex Sans Arabic", Tahoma, Arial, sans-serif';
+    ctx.fillText('سعر جرام الذهب عيار 24', 540, 302);
 
-    ctx.fillStyle = '#f0f6fc';
-    ctx.font = 'bold 56px Arial, sans-serif';
-    ctx.fillText(fmt(gold.g24, cur), 540, 370);
+    ctx.fillStyle = '#fff0bd';
+    ctx.font = 'bold 74px "IBM Plex Mono", Arial, sans-serif';
+    ctx.fillText(fmt(g24, cur), 540, 386);
 
-    ctx.fillStyle = '#d4af37';
-    ctx.font = '24px Arial, sans-serif';
-    ctx.fillText(`أوقية الذهب: ${fmt(gold.oz, cur)}`, 540, 425);
+    ctx.fillStyle = '#ffd77a';
+    ctx.font = '28px "IBM Plex Sans Arabic", Tahoma, Arial, sans-serif';
+    ctx.fillText(`سعر الأونصة: ${fmt(ozLocal, cur)}`, 540, 442);
 
     // Rows for Karats & Silver
     const rows = [
-      { label: 'سعر جرام الذهب عيار 22', val: fmt(gold.g22, cur) },
-      { label: 'سعر جرام الذهب عيار 21', val: fmt(gold.g21, cur) },
-      { label: 'سعر جرام الذهب عيار 18', val: fmt(gold.g18, cur) },
-      { label: 'فضة نقية (عيار 999) - أوقية', val: fmt(gold.oz * 0.013, cur) }
+      { label: 'عيار 22 (نقاوة 916)', val: fmt(g22, cur) },
+      { label: 'عيار 21 (نقاوة 875)', val: fmt(g21, cur) },
+      { label: 'عيار 18 (نقاوة 750)', val: fmt(g18, cur) },
+      { label: silGram ? 'الفضة النقية (عيار 999 / جرام)' : 'سبيكة 10 جرام (عيار 24)', val: silGram ? fmt(silGram, cur) : fmt(g24 * 10, cur) }
     ];
 
-    let startY = 510;
+    let startY = 515;
     rows.forEach((row) => {
-      ctx.fillStyle = 'rgba(22, 27, 34, 0.8)';
-      ctx.fillRect(80, startY, 920, 110);
-      ctx.strokeStyle = 'rgba(212, 175, 55, 0.2)';
-      ctx.lineWidth = 1;
-      ctx.strokeRect(80, startY, 920, 110);
+      ctx.fillStyle = 'rgba(15, 27, 31, 0.9)';
+      ctx.fillRect(80, startY, 920, 118);
+      ctx.strokeStyle = 'rgba(255, 215, 122, 0.25)';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(80, startY, 920, 118);
 
-      ctx.fillStyle = '#c9d1d9';
-      ctx.font = '32px Arial, sans-serif';
+      ctx.fillStyle = '#f7fbf5';
+      ctx.font = 'bold 34px "IBM Plex Sans Arabic", Tahoma, Arial, sans-serif';
       ctx.textAlign = 'right';
-      ctx.fillText(row.label, 940, startY + 68);
+      ctx.fillText(row.label, 950, startY + 72);
 
-      ctx.fillStyle = '#d4af37';
-      ctx.font = 'bold 36px Arial, sans-serif';
+      ctx.fillStyle = '#ffd77a';
+      ctx.font = 'bold 40px "IBM Plex Mono", Arial, sans-serif';
       ctx.textAlign = 'left';
-      ctx.fillText(row.val, 140, startY + 68);
+      ctx.fillText(row.val, 130, startY + 72);
 
-      startY += 135;
+      startY += 142;
     });
 
     // Footer
     ctx.textAlign = 'center';
-    ctx.fillStyle = '#8b949e';
-    ctx.font = '28px Arial, sans-serif';
-    ctx.fillText('faceofx.github.io/gold  ·  تصميم وتنفيذ شريف الديب', 540, 1230);
+    ctx.fillStyle = '#b8c7bd';
+    ctx.font = '28px "IBM Plex Sans Arabic", Tahoma, Arial, sans-serif';
+    ctx.fillText('faceofx.github.io/gold  ·  تصميم وتنفيذ شريف الديب', 540, 1225);
 
-    canvas.toBlob(async (blob) => {
-      if (!blob) return;
-      const file = new File([blob], 'gold-prices-today.png', { type: 'image/png' });
+    const dataUrl = canvas.toDataURL('image/png');
+    const textSummary = `🏆 أسعار الذهب اليوم (${curObj.name})\n• عيار 24: ${fmt(g24, cur)}\n• عيار 22: ${fmt(g22, cur)}\n• عيار 21: ${fmt(g21, cur)}\n• عيار 18: ${fmt(g18, cur)}\n• الأونصة: ${fmt(ozLocal, cur)}\n🌐 https://faceofx.github.io/gold/`;
 
-      if (navigator.canShare && navigator.canShare({ files: [file] })) {
-        try {
-          await navigator.share({
-            files: [file],
-            title: 'أسعار الذهب اليوم',
-            text: 'بورصة الذهب بالمنطقة الشرقية'
-          });
-          if (typeof window.showToast === 'function') {
-            window.showToast('تمت مشاركة البطاقة بنجاح ✓', 'success');
-          }
+    // Show luxury instant preview modal
+    let modal = document.getElementById('shareCardModal');
+    if (modal) modal.remove();
+    modal = document.createElement('div');
+    modal.id = 'shareCardModal';
+    modal.className = 'share-modal-backdrop';
+    modal.innerHTML = `
+      <div class="share-modal-box" role="dialog" aria-modal="true" aria-label="مشاركة صورة الأسعار">
+        <div class="share-modal-head">
+          <strong>بطاقة أسعار الذهب اليوم</strong>
+          <button type="button" class="share-modal-close" aria-label="إغلاق">✕</button>
+        </div>
+        <div class="share-modal-preview">
+          <img src="${dataUrl}" alt="أسعار الذهب اليوم" />
+        </div>
+        <div class="share-modal-actions">
+          <a href="${dataUrl}" download="gold-prices-today.png" class="btn-primary share-dl-btn">تحميل الصورة (PNG)</a>
+          <button type="button" class="btn-secondary share-native-btn">مشاركة الآن</button>
+          <button type="button" class="btn-secondary share-copy-btn">نسخ النص للواتساب</button>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(modal);
+
+    const closeModal = () => modal.remove();
+    modal.querySelector('.share-modal-close').onclick = closeModal;
+    modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+
+    modal.querySelector('.share-copy-btn').onclick = () => {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(textSummary).then(() => {
+          if (typeof window.showToast === 'function') window.showToast('تم نسخ الأسعار للواتساب ✓', 'success');
+        });
+      }
+    };
+
+    modal.querySelector('.share-native-btn').onclick = async () => {
+      try {
+        const res = await fetch(dataUrl);
+        const blob = await res.blob();
+        const file = new File([blob], 'gold-prices-today.png', { type: 'image/png' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({ files: [file], title: 'أسعار الذهب اليوم', text: textSummary });
           return;
-        } catch (e) {
-          if (e.name === 'AbortError') return;
         }
+        if (navigator.share) {
+          await navigator.share({ title: 'أسعار الذهب اليوم', text: textSummary, url: 'https://faceofx.github.io/gold/' });
+          return;
+        }
+      } catch (e) {
+        if (e && e.name === 'AbortError') return;
       }
-
-      // Fallback download
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'gold-prices-today.png';
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-
-      if (typeof window.showToast === 'function') {
-        window.showToast('تم حفظ صورة الأسعار للمشاركة ✓', 'success');
-      }
-    }, 'image/png');
+      // Desktop fallback: trigger download
+      modal.querySelector('.share-dl-btn').click();
+      if (typeof window.showToast === 'function') window.showToast('تم حفظ صورة الأسعار ✓', 'success');
+    };
   };
 
   // --- 4. MARKET CLOCK ---
@@ -386,8 +428,9 @@
   window.startMarketClock = function() {
     if (clockInterval) return;
     clockInterval = setInterval(() => {
-      if (typeof window.renderMarketStatusCard === 'function') {
-        window.renderMarketStatusCard();
+      const slot = document.getElementById('marketStatusSlot');
+      if (slot && typeof window.renderMarketStatusCard === 'function') {
+        slot.innerHTML = window.renderMarketStatusCard();
       }
     }, 1000);
   };
