@@ -102,8 +102,8 @@
       // Graceful fallback to same-origin Yahoo GitHub JSON if live APIs are unreachable
       try {
         const repoSet = await (window.REPO_YAHOO_PRELOAD || fetchRepoYahooFast(3000));
-        if (repoSet && repoSet.data && repoSet.data.length >= 2) {
-          const pts = repoSet.data;
+        if (repoSet && repoSet.candles && repoSet.candles.length >= 2) {
+          const pts = repoSet.candles;
           const lastP = pts[pts.length - 1].p;
           const firstP = pts[0].p;
           const ch = lastP - firstP;
@@ -290,6 +290,9 @@
     try {
       const repoData = await fetchRepoYahooFast(2500);
       if (repoData && repoData.candles.length > 0) {
+        S.history = repoData.candles;
+        S.chartSource = repoData.source;
+        S.historyQuality = repoData.candles.length >= 8 ? 'market' : 'limited';
         saveChartCache(repoData.candles, repoData.source);
         return repoData;
       }
@@ -298,9 +301,12 @@
     // 2. local Yahoo cache
     const cache = getChartCache();
     if (cache && cache.data && cache.data.length > 0) {
+      S.history = cache.data;
+      S.chartSource = cleanChartSourceLabel(cache.source || 'بيانات محلية');
+      S.historyQuality = cache.data.length >= 8 ? 'cached_market' : 'limited';
       return {
         candles: cache.data,
-        source: cleanChartSourceLabel(cache.source || 'بيانات محلية')
+        source: S.chartSource
       };
     }
 
@@ -308,6 +314,9 @@
     try {
       const mirrorData = await fetchFirebaseYahooMirror();
       if (mirrorData && mirrorData.candles.length > 0) {
+        S.history = mirrorData.candles;
+        S.chartSource = mirrorData.source;
+        S.historyQuality = mirrorData.candles.length >= 8 ? 'cached_market' : 'limited';
         saveChartCache(mirrorData.candles, mirrorData.source);
         return mirrorData;
       }
