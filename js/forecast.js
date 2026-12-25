@@ -56,8 +56,8 @@
         if (!global.S || !global.S.history || global.S.history.length < 2) return 0;
         const first = global.S.history[0];
         const last = global.S.history[global.S.history.length - 1];
-        const t1 = first.time ? new Date(first.time).getTime() : 0;
-        const t2 = last.time ? new Date(last.time).getTime() : 0;
+        const t1 = first.t ? Number(first.t) : (first.time ? new Date(first.time).getTime() : 0);
+        const t2 = last.t ? Number(last.t) : (last.time ? new Date(last.time).getTime() : 0);
         if (t1 && t2 && t2 > t1) return t2 - t1;
         return global.S.history.length * 60 * 1000;
     }
@@ -72,7 +72,9 @@
 
     function calculatePrediction() {
         const history = global.S && global.S.history ? global.S.history : [];
-        const currentPrice = global.S && global.S.currentPrice ? global.S.currentPrice : (history.length > 0 ? history[history.length - 1].price : 0);
+        const lastPt = history.length > 0 ? history[history.length - 1] : null;
+        const lastPtPrice = lastPt ? (lastPt.p !== undefined ? lastPt.p : lastPt.price) : 0;
+        const currentPrice = (global.S && (global.S.gold || global.S.currentPrice)) || lastPtPrice || 0;
 
         const spanMin = historySpanMs() / (60 * 1000);
         if (history.length < 8 || spanMin < 45 || currentPrice <= 0) {
@@ -92,7 +94,7 @@
             };
         }
 
-        const prices = history.map(h => h.price);
+        const prices = history.map(h => (h.p !== undefined ? Number(h.p) : Number(h.price))).filter(p => !isNaN(p) && p > 0);
         const ema8Arr = ema(prices, 8);
         const ema21Arr = ema(prices, 21);
         const lastEma8 = ema8Arr[ema8Arr.length - 1];
@@ -252,7 +254,7 @@
             sign,
             expectedSAR,
             target21,
-            targetXau: targetXau.toFixed(2),
+            targetXau: Number(targetXau || currentPrice || 0).toFixed(2),
             probability: prob,
             score,
             dataLabel: `بناءً على ${history.length} نقطة بيانات (عينة ${spanMin.toFixed(0)} دقيقة)`,

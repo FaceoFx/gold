@@ -1,8 +1,8 @@
 (function () {
-  const canvas = document.getElementById('goldChart');
-  const wrap = canvas && canvas.parentElement.closest ? canvas.parentElement.closest('.chart-canvas-wrap') : null;
-  const tooltip = document.getElementById('chartTooltip');
   let rafId = null;
+  function getCanvas() { return document.getElementById('goldChart'); }
+  function getWrap(c) { return c && c.parentElement ? c.parentElement.closest('.chart-canvas-wrap') : null; }
+  function getTooltip() { return document.getElementById('chartTooltip'); }
 
   function ctxSize(c) {
     const dpr = window.devicePixelRatio || 1;
@@ -118,6 +118,9 @@
   }
 
   function drawGoldChart() {
+    const canvas = getCanvas();
+    const wrap = getWrap(canvas);
+    const tooltip = getTooltip();
     if (!canvas) return;
     cancelAnimationFrame(rafId);
     rafId = requestAnimationFrame(function () {
@@ -218,6 +221,7 @@
         c.fill();
 
         if (tooltip) {
+          tooltip.hidden = false;
           tooltip.textContent = fmtTime(pts[hi].t) + '  ' + fmtPrice(pts[hi].p) + ' ' + pts[hi].label;
           tooltip.style.display = 'block';
           const rect = wrap ? wrap.getBoundingClientRect() : canvas.getBoundingClientRect();
@@ -231,6 +235,7 @@
           tooltip.style.top = top + 'px';
         }
       } else if (tooltip) {
+        tooltip.hidden = true;
         tooltip.style.display = 'none';
       }
 
@@ -253,8 +258,9 @@
   }
 
   function nearestIdx(x) {
+    const canvas = getCanvas();
     const pts = getChartPoints();
-    if (!pts.length) return null;
+    if (!pts.length || !canvas) return null;
     const pad = 24;
     const w = canvas.width / (window.devicePixelRatio || 1);
     const plotW = w - pad * 2;
@@ -269,9 +275,11 @@
   }
 
   function bindGoldChartEvents(el) {
-    if (!el) return;
+    const target = el || getCanvas();
+    if (!target || target.dataset.bound === '1') return;
+    target.dataset.bound = '1';
     function getPos(ev) {
-      const rect = el.getBoundingClientRect();
+      const rect = target.getBoundingClientRect();
       let cx, cy;
       if (ev.touches && ev.touches.length) {
         cx = ev.touches[0].clientX - rect.left;
@@ -297,11 +305,11 @@
       S._chartHoverIdx = null;
       drawGoldChart();
     }
-    el.addEventListener('mousemove', onMove);
-    el.addEventListener('mouseleave', onLeave);
-    el.addEventListener('touchstart', function (ev) { ev.preventDefault(); onMove(ev); }, { passive: false });
-    el.addEventListener('touchmove', function (ev) { ev.preventDefault(); onMove(ev); }, { passive: false });
-    el.addEventListener('touchend', onLeave);
+    target.addEventListener('mousemove', onMove);
+    target.addEventListener('mouseleave', onLeave);
+    target.addEventListener('touchstart', function (ev) { ev.preventDefault(); onMove(ev); }, { passive: false });
+    target.addEventListener('touchmove', function (ev) { ev.preventDefault(); onMove(ev); }, { passive: false });
+    target.addEventListener('touchend', onLeave);
   }
 
   window.getChartPoints = getChartPoints;

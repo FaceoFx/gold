@@ -292,8 +292,8 @@
 
         if (!karatEl || !gramsEl || !totalEl) return;
 
-        const karatIndex = parseInt(karatEl.value, 10) || 0;
-        const karatObj = window.KARATS[karatIndex] || window.KARATS[1]; // default 21k
+        const karatVal = parseInt(karatEl.value, 10) || 21;
+        const karatObj = window.KARATS.find(k => k.k === karatVal) || window.KARATS[2]; // default 21k
         const grams = parseFloat(gramsEl.value) || 0;
         const noFee = noFeeEl ? noFeeEl.checked : false;
         const isSell = window.S.calcMode === 'sell';
@@ -367,7 +367,8 @@
         const totalEl = document.getElementById('calcTotal');
         if (!karatEl || !gramsEl || !totalEl) return;
 
-        const karatObj = window.KARATS[parseInt(karatEl.value, 10) || 0];
+        const karatVal = parseInt(karatEl.value, 10) || 21;
+        const karatObj = window.KARATS.find(k => k.k === karatVal) || window.KARATS[2];
         const grams = gramsEl.value;
         const total = totalEl.textContent;
         const modeText = window.S.calcMode === 'sell' ? 'بيع' : 'شراء';
