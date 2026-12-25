@@ -15,6 +15,12 @@
     if (typeof window.initPwaInstall === 'function') window.initPwaInstall();
     if (typeof window.startMarketClock === 'function') window.startMarketClock();
 
+    // Support PWA manifest shortcut deep links (#calc, #bullion, #portfolio)
+    const hash = (window.location.hash || '').replace('#', '').toLowerCase();
+    if (hash === 'calc') switchTab('silver');
+    else if (hash === 'bullion') switchTab('bullion');
+    else if (hash === 'portfolio') switchTab('portfolio');
+
     if ('serviceWorker' in navigator) {
       try {
         await navigator.serviceWorker.register('./sw.js');

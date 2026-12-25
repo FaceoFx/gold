@@ -279,18 +279,40 @@
         }
     };
 
+    window.updateShopSpread = function() {
+        const buyEl = document.getElementById('shopBuySpread');
+        const sellEl = document.getElementById('shopSellSpread');
+        const buyVal = buyEl ? Math.max(0, parseFloat(buyEl.value) || 0) : 10;
+        const sellVal = sellEl ? Math.max(0, parseFloat(sellEl.value) || 0) : 5;
+        try {
+            localStorage.setItem('_shopBuySpread', String(buyVal));
+            localStorage.setItem('_shopSellSpread', String(sellVal));
+        } catch (_) {}
+        window.renderBuySell();
+    };
+
     window.renderBuySell = function() {
         const tbody = document.querySelector('#bsRows tbody');
         if (!tbody) return;
 
-        const curObj = window.CURRENCIES[window.S.cur] || window.CURRENCIES['USD'];
+        const savedBuy = parseFloat(localStorage.getItem('_shopBuySpread'));
+        const savedSell = parseFloat(localStorage.getItem('_shopSellSpread'));
+        const buySpreadSAR = isNaN(savedBuy) ? 10 : savedBuy;
+        const sellSpreadSAR = isNaN(savedSell) ? 5 : savedSell;
+
+        const buyEl = document.getElementById('shopBuySpread');
+        const sellEl = document.getElementById('shopSellSpread');
+        if (buyEl && document.activeElement !== buyEl) buyEl.value = buySpreadSAR;
+        if (sellEl && document.activeElement !== sellEl) sellEl.value = sellSpreadSAR;
+
+        const curObj = window.CURRENCIES[window.S.cur] || window.CURRENCIES['SAR'];
         const sarRate = window.CURRENCIES['SAR'] ? window.CURRENCIES['SAR'].rate : 3.75;
         const conversionFactor = curObj.rate / sarRate;
 
         tbody.innerHTML = window.KARATS.map(k => {
             const baseGram = window.gramPrice(window.S.gold, window.S.cur, k.purity);
-            const buyPrice = baseGram + (10 * conversionFactor);
-            const sellPrice = Math.max(0, baseGram - (5 * conversionFactor));
+            const buyPrice = baseGram + (buySpreadSAR * conversionFactor);
+            const sellPrice = Math.max(0, baseGram - (sellSpreadSAR * conversionFactor));
 
             return `
                 <tr>
@@ -622,12 +644,12 @@
         window.renderTicker();
         window.renderHero();
         if (typeof window.renderBuyZoneGauge === 'function') window.renderBuyZoneGauge();
+        if (typeof window.renderWeekComparison === 'function') window.renderWeekComparison();
         window.renderKarats();
         window.renderBuySell();
         window.renderBullionTab();
         if (typeof window.renderPortfolio === 'function') window.renderPortfolio();
         window.calcGold();
-        window.renderAlerts();
         window.renderMeta();
     };
 

@@ -2765,3 +2765,57 @@ html[data-theme="light"] .portfolio-item-card { background: rgba(180, 83, 9, 0.0
   margin-top: 4px;
   margin-bottom: 4px;
 }
+/* === Phase 3: 7-Day Comparison Strip & Custom Shop Spread (v52) === */
+.week-compare-slot { margin-top: 2px; }
+.week-compare-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.wc-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 3px;
+  padding: 11px 8px;
+  border-radius: 16px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-sm);
+}
+.wc-lbl { font-size: 10px; color: var(--txt3); font-weight: 700; }
+.wc-val { font-size: 14px; font-weight: 800; }
+.wc-val.up { color: var(--up); }
+.wc-val.dn { color: var(--down); }
+.wc-val.nt { color: var(--txt2); }
+.wc-val.wc-gold { color: var(--gold-xl); font-size: 12.5px; }
+.wc-sub { font-size: 10px; color: var(--txt2); }
+.shop-spread-bar {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 12px;
+  padding: 10px 12px;
+  border-radius: 16px;
+  background: rgba(255, 215, 122, 0.06);
+  border: 1px solid var(--line2);
+}
+.spread-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.spread-field label {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--txt2);
+}
+.spread-inp {
+  padding: 8px 10px !important;
+  font-size: 13px !important;
+  font-family: var(--font-mono) !important;
+}
+@media (max-width: 380px) {
+  .week-compare-strip { grid-template-columns: 1fr; }
+}

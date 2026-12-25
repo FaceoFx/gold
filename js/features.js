@@ -460,3 +460,71 @@
   }
 
 })();
+// === Phase 3: 7-Day Price Comparison Strip (v52) ===
+(function () {
+  let _fb7dCache = null;
+  let _fb7dFetchedAt = 0;
+
+  window.renderWeekComparison = async function () {
+    const slot = document.getElementById('weekCompareSlot');
+    if (!slot || !window.S || !window.S.gold) return;
+
+    const c = window.S.cur || 'SAR';
+    const now = Date.now();
+    const cur24 = window.gramPrice(window.S.gold, c, 1);
+
+    let pts = Array.isArray(window.S.history) ? window.S.history.filter(x => x && x.p > 100) : [];
+    if ((!_fb7dCache || now - _fb7dFetchedAt > 10 * 60 * 1000) && typeof window.GoldAPI === 'object' && typeof window.loadFirebaseHistory === 'function') {
+      try {
+        const fb = await window.loadFirebaseHistory(7);
+        if (fb && fb.length >= 4) {
+          _fb7dCache = fb;
+          _fb7dFetchedAt = now;
+        }
+      } catch (_) {}
+    }
+    if (_fb7dCache && _fb7dCache.length >= 4) {
+      pts = [..._fb7dCache, ...pts].sort((a, b) => a.t - b.t);
+    }
+
+    const p24h = pts.find(x => x.t >= now - 26 * 3600000) || pts[0];
+    const p7d = pts[0];
+
+    const calcDelta = (basePt) => {
+      if (!basePt || !basePt.p) return { diff: 0, pct: 0, cls: 'nt', sign: '' };
+      const base24 = window.gramPrice(basePt.p, c, 1);
+      const diff = cur24 - base24;
+      const pct = base24 > 0 ? (diff / base24) * 100 : 0;
+      const cls = diff > 0.005 ? 'up' : diff < -0.005 ? 'dn' : 'nt';
+      const sign = diff > 0.005 ? '+' : '';
+      return { diff, pct, cls, sign };
+    };
+
+    const d24 = calcDelta(p24h);
+    const d7 = calcDelta(p7d);
+    const prices24 = pts.map(x => window.gramPrice(x.p, c, 1));
+    const hi = prices24.length ? Math.max(...prices24) : cur24;
+    const lo = prices24.length ? Math.min(...prices24) : cur24;
+    const spanDays = pts.length >= 2 ? Math.max(1, Math.round((pts[pts.length - 1].t - pts[0].t) / 86400000)) : 2;
+
+    slot.innerHTML = `
+      <div class="week-compare-strip">
+        <div class="wc-card">
+          <span class="wc-lbl">تغير 24 ساعة (عيار 24)</span>
+          <span class="wc-val font-mono ${d24.cls}">${d24.sign}${d24.pct.toFixed(2)}%</span>
+          <span class="wc-sub font-mono">${d24.sign}${window.fmt(d24.diff, c)}</span>
+        </div>
+        <div class="wc-card">
+          <span class="wc-lbl">تغير ${spanDays} أيام</span>
+          <span class="wc-val font-mono ${d7.cls}">${d7.sign}${d7.pct.toFixed(2)}%</span>
+          <span class="wc-sub font-mono">${d7.sign}${window.fmt(d7.diff, c)}</span>
+        </div>
+        <div class="wc-card">
+          <span class="wc-lbl">نطاق ${spanDays} أيام</span>
+          <span class="wc-val font-mono wc-gold">${window.fmt(hi, c)}</span>
+          <span class="wc-sub font-mono">الأدنى: ${window.fmt(lo, c)}</span>
+        </div>
+      </div>
+    `;
+  };
+})();

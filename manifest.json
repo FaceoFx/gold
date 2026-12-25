@@ -1,22 +1,47 @@
 {
   "name": "بورصة الذهب بالمنطقة الشرقية",
   "short_name": "بورصة الذهب",
-  "description": "أسعار الذهب اللحظية في المنطقة الشرقية",
+  "description": "أسعار الذهب والفضة اللحظية في المنطقة الشرقية مع التوقع الذكي، السبائك، الحاسبة، ومحفظتي الذهبية",
+  "dir": "rtl",
+  "lang": "ar",
   "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
   "background_color": "#071114",
   "theme_color": "#071114",
   "orientation": "portrait",
-  "icons": [
+  "shortcuts": [
     {
-      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect fill='%23071114' width='192' height='192' rx='32'/%3E%3Ctext x='96' y='130' font-size='110' text-anchor='middle' font-family='serif' fill='%23ffd77a'%3E⚜%3C/text%3E%3C/svg%3E",
-      "sizes": "192x192",
-      "type": "image/svg+xml"
+      "name": "الآلة الحاسبة للذهب",
+      "short_name": "الحاسبة",
+      "url": "./index.html#calc",
+      "description": "احسب سعر الذهب بالمصنعية والضريبة ونصاب الزكاة"
     },
     {
-      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect fill='%23071114' width='512' height='512' rx='64'/%3E%3Ctext x='256' y='350' font-size='300' text-anchor='middle' font-family='serif' fill='%23ffd77a'%3E⚜%3C/text%3E%3C/svg%3E",
+      "name": "السبائك ونسبة الذهب للفضة",
+      "short_name": "السبائك",
+      "url": "./index.html#bullion",
+      "description": "أسعار السبائك والعملات الذهبية ونسبة الذهب للفضة"
+    },
+    {
+      "name": "محفظتي الذهبية",
+      "short_name": "محفظتي",
+      "url": "./index.html#portfolio",
+      "description": "تتبع قيمة ذهبك والربح والخسارة والزكاة"
+    }
+  ],
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect fill='%23071114' width='192' height='192' rx='36'/%3E%3Ccircle cx='96' cy='96' r='68' fill='%23d6a746'/%3E%3Ctext x='96' y='124' font-size='78' font-weight='900' text-anchor='middle' font-family='sans-serif' fill='%23071114'%3EAu%3C/text%3E%3C/svg%3E",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect fill='%23071114' width='512' height='512' rx='96'/%3E%3Ccircle cx='256' cy='256' r='180' fill='%23d6a746'/%3E%3Ctext x='256' y='325' font-size='200' font-weight='900' text-anchor='middle' font-family='sans-serif' fill='%23071114'%3EAu%3C/text%3E%3C/svg%3E",
       "sizes": "512x512",
-      "type": "image/svg+xml"
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
     }
   ]
 }

@@ -8,7 +8,15 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="بورصة الذهب">
   <meta name="application-name" content="بورصة الذهب">
-  <meta name="description" content="منصة بورصة الذهب بالمنطقة الشرقية - أسعار الذهب والفضة المباشرة، التوقعات الذكية، والآلة الحاسبة">
+  <meta name="description" content="منصة بورصة الذهب بالمنطقة الشرقية - أسعار الذهب والفضة المباشرة، التوقعات الذكية، السبائك، الحاسبة، ومحفظتي الذهبية">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ar_SA">
+  <meta property="og:title" content="بورصة الذهب بالمنطقة الشرقية | بث مباشر وأسعار الذهب اليوم">
+  <meta property="og:description" content="تابع أسعار الذهب والفضة لحظيًا بالريال السعودي و14 عملة، مع المخطط التفاعلي، السبائك، الحاسبة الذكية، ومحفظتي الذهبية.">
+  <meta property="og:url" content="https://faceofx.github.io/gold/">
+  <meta property="og:image" content="https://faceofx.github.io/gold/assets/og-preview.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://faceofx.github.io/gold/assets/og-preview.png">
   
   <title>بورصة الذهب بالمنطقة الشرقية | بث مباشر واسعار الذهب اليوم</title>
 
@@ -100,6 +108,7 @@
         </div>
 
         <div id="buyZoneSlot" class="buy-zone-slot"></div>
+        <div id="weekCompareSlot" class="week-compare-slot"></div>
 
         <div class="market-slot" id="marketStatusSlot">
           <!-- Populated by market status module -->
@@ -172,6 +181,16 @@
 
             <!-- View 2: Buy & Sell Shops -->
             <div id="view-buysell" class="tab-view" role="tabpanel" hidden>
+              <div class="shop-spread-bar">
+                <div class="spread-field">
+                  <label for="shopBuySpread">مصنعية الشراء (ر.س/ج)</label>
+                  <input type="number" id="shopBuySpread" class="calc-input spread-inp" value="10" min="0" max="200" step="1" oninput="if(window.updateShopSpread) window.updateShopSpread()">
+                </div>
+                <div class="spread-field">
+                  <label for="shopSellSpread">خصم البيع للمحل (ر.س/ج)</label>
+                  <input type="number" id="shopSellSpread" class="calc-input spread-inp" value="5" min="0" max="200" step="1" oninput="if(window.updateShopSpread) window.updateShopSpread()">
+                </div>
+              </div>
               <div class="table-responsive">
                 <table id="bsRows" class="data-table">
                   <thead>

@@ -1,0 +1,41 @@
+name: Verify Build & Contracts
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Syntax-check all JS modules & Service Worker
+        run: |
+          for f in js/*.js sw.js; do
+            echo "Checking $f..."
+            node --check "$f"
+          done
+
+      - name: Validate manifest.json & data/yahoo-gold.json
+        run: |
+          node -e "JSON.parse(require('fs').readFileSync('manifest.json','utf8')); console.log('manifest.json OK');"
+          node -e "const d = JSON.parse(require('fs').readFileSync('data/yahoo-gold.json','utf8')); if(!Array.isArray(d.candles)) throw new Error('Missing candles'); console.log('yahoo-gold.json OK:', d.candles.length, 'candles');"
+
+      - name: Verify CSS brace balance
+        run: |
+          node -e "
+            const css = require('fs').readFileSync('styles/main.css','utf8');
+            const opens = (css.match(/\{/g) || []).length;
+            const closes = (css.match(/\}/g) || []).length;
+            if (opens !== closes) throw new Error('Unbalanced CSS braces: ' + opens + ' vs ' + closes);
+            console.log('styles/main.css brace balance OK (' + opens + ' blocks)');
+          "
