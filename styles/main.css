@@ -1032,6 +1032,7 @@ html[data-theme="light"] .chart-box {
   display: flex;
   gap: 6px;
   flex-wrap: wrap;
+}
 /* === Extended Components & Utilities === */
 .font-mono {
   font-family: var(--font-mono);
