@@ -1776,3 +1776,200 @@ html[data-theme="light"] .btn-secondary {
   .chart-toolbar { flex-direction: column; align-items: stretch; gap: 6px; }
   .chart-timeframes, .chart-units { display: flex; gap: 5px; flex-wrap: wrap; }
 }
+/* === Ultra-Premium Footer Social Pills & Animated VIP Signature (v45) === */
+.footer {
+  text-align: center;
+  padding: 24px 12px 28px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+.footer-brand {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--gold-xl);
+  letter-spacing: 0.01em;
+}
+.footer-sources {
+  font-size: 11px;
+  color: var(--txt3);
+  font-family: var(--font-mono);
+  direction: ltr;
+}
+.footer-social-pills {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 6px 0 4px;
+}
+.footer-social-btn,
+.footer-social-btn:link,
+.footer-social-btn:visited {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 16px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 800;
+  text-decoration: none !important;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease, border-color 0.2s ease;
+}
+.footer-social-btn.wa,
+.footer-social-btn.wa:visited {
+  color: #a7f3d0 !important;
+  background: linear-gradient(135deg, rgba(37, 211, 102, 0.18), rgba(16, 185, 129, 0.08));
+  border: 1px solid rgba(37, 211, 102, 0.35);
+  box-shadow: 0 6px 18px rgba(37, 211, 102, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+.footer-social-btn.wa:hover {
+  transform: translateY(-2px);
+  border-color: rgba(37, 211, 102, 0.7);
+  box-shadow: 0 10px 26px rgba(37, 211, 102, 0.28);
+}
+.footer-social-btn.fb,
+.footer-social-btn.fb:visited {
+  color: #bfdbfe !important;
+  background: linear-gradient(135deg, rgba(24, 119, 242, 0.22), rgba(59, 130, 246, 0.08));
+  border: 1px solid rgba(59, 130, 246, 0.38);
+  box-shadow: 0 6px 18px rgba(24, 119, 242, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+.footer-social-btn.fb:hover {
+  transform: translateY(-2px);
+  border-color: rgba(96, 165, 250, 0.75);
+  box-shadow: 0 10px 26px rgba(24, 119, 242, 0.3);
+}
+html[data-theme="light"] .footer-social-btn.wa,
+html[data-theme="light"] .footer-social-btn.wa:visited {
+  color: #047857 !important;
+  background: rgba(16, 185, 129, 0.12);
+}
+html[data-theme="light"] .footer-social-btn.fb,
+html[data-theme="light"] .footer-social-btn.fb:visited {
+  color: #1d4ed8 !important;
+  background: rgba(59, 130, 246, 0.12);
+}
+
+.footer-sig-wrap {
+  margin-top: 8px;
+}
+.credit-signature,
+.credit-signature:link,
+.credit-signature:visited {
+  position: relative;
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  isolation: isolate;
+  padding: 10px 14px 10px 10px !important;
+  border-radius: 22px !important;
+  text-decoration: none !important;
+  color: #fff7d8 !important;
+  overflow: hidden;
+  background: rgba(20, 16, 9, 0.92);
+  border: 1px solid rgba(255, 215, 122, 0.35);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.42), 0 0 24px rgba(214, 167, 70, 0.16);
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
+  cursor: pointer;
+}
+.credit-signature:hover {
+  transform: translateY(-3px) scale(1.02);
+  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.5), 0 0 34px rgba(255, 215, 122, 0.32);
+}
+.credit-signature::before {
+  content: "";
+  position: absolute;
+  inset: -60%;
+  background: conic-gradient(from 0deg, transparent 0deg 260deg, rgba(255, 232, 150, 0.95) 310deg, #d6a746 340deg, transparent 360deg);
+  z-index: -2;
+  animation: sigBorderSpin 4s linear infinite;
+}
+.credit-signature::after {
+  content: "";
+  position: absolute;
+  inset: 1.5px;
+  border-radius: 20.5px;
+  background: linear-gradient(145deg, #161209 0%, #241b0c 55%, #120f08 100%);
+  z-index: -1;
+}
+.sig-shimmer {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 25%, rgba(255, 240, 189, 0.22) 50%, transparent 75%);
+  transform: translateX(120%);
+  animation: sigShimmerSweep 3.8s ease-in-out infinite;
+  pointer-events: none;
+  z-index: 1;
+}
+.signature-spark {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #ffe89e;
+  box-shadow: 0 0 12px 3px rgba(255, 215, 122, 0.8);
+  left: 12px;
+  top: 8px;
+  animation: sigSparkPulse 2s ease-in-out infinite;
+  z-index: 2;
+}
+.signature-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: right;
+  line-height: 1.25;
+  padding-inline-start: 4px;
+  z-index: 2;
+}
+.signature-text small {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: rgba(255, 235, 175, 0.78);
+}
+.signature-text strong {
+  font-size: 12px;
+  font-weight: 800;
+  color: #ffe49c;
+  text-shadow: 0 0 14px rgba(255, 215, 122, 0.35);
+}
+.signature-mark {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 7px;
+  height: 38px;
+  padding: 0 15px !important;
+  border-radius: 15px !important;
+  background: linear-gradient(135deg, #fff6c9 0%, #f0c554 48%, #b37e19 100%) !important;
+  color: #161107 !important;
+  font-size: 14px !important;
+  font-weight: 900 !important;
+  white-space: nowrap;
+  box-shadow: 0 8px 22px rgba(214, 167, 70, 0.38), inset 0 1px 1px rgba(255, 255, 255, 0.85);
+  z-index: 2;
+}
+.sig-fb-ico {
+  color: #161107;
+  opacity: 0.9;
+  flex-shrink: 0;
+}
+@keyframes sigBorderSpin {
+  to { transform: rotate(360deg); }
+}
+@keyframes sigShimmerSweep {
+  0%, 55% { transform: translateX(130%); }
+  100% { transform: translateX(-130%); }
+}
+@keyframes sigSparkPulse {
+  0%, 100% { opacity: 0.45; transform: scale(0.85); }
+  50% { opacity: 1; transform: scale(1.25); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .credit-signature::before, .sig-shimmer, .signature-spark { animation: none !important; }
+}
