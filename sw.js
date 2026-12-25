@@ -1,4 +1,4 @@
-const CACHE_NAME = 'gold-price-v53-ultra-premium';
+const CACHE_NAME = 'gold-price-v54-ultra-premium';
 
 const PRECACHE_ASSETS = [
   './index.html',
@@ -74,7 +74,8 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  if (isYahooDataFile || isNavigation) {
+  const isAppCode = url.origin === self.location.origin && /\.(js|css)$/i.test(url.pathname);
+  if (isYahooDataFile || isNavigation || isAppCode) {
     event.respondWith(
       fetch(request)
         .then((networkResponse) => {
