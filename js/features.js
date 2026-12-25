@@ -185,11 +185,10 @@
         <div class="portfolio-item-card">
           <div class="pi-info">
             <div class="font-bold">عيار ${karat} · <span class="font-mono">${grams}</span> جرام</div>
-            <div class="font-xs text-secondary">${buyPrice > 0 ? `سعر الشراء: ${fmt(buyPrice, cur)} / ج` : `مكافئ عيار 24: ${(grams * purity).toFixed(2)} ج`}</div>
+            <div class="font-xs text-secondary">الوزن الخالص (عيار 24): ${(grams * purity).toFixed(2)} جرام</div>
           </div>
           <div class="pi-values text-end">
             <div class="font-bold font-mono">${fmt(curVal, cur)}</div>
-            ${buyPrice > 0 ? `<div class="font-xs font-mono ${plClass}">${plSign}${fmt(pl, cur)} (${plSign}${plPercent.toFixed(1)}%)</div>` : ''}
           </div>
           <button type="button" class="btn-icon-del" onclick="window.deleteHolding('${item.id}')" title="حذف">✕</button>
         </div>
@@ -250,7 +249,7 @@
             <div class="port-kpi">
               <span>إجمالي الوعاء الزكوي</span>
               <strong class="font-mono">${fmt(zakatBase, cur)}</strong>
-              <small>${totalCost > 0 ? `<span class="${totalPlClass}">ربح/خسارة: ${totalPlSign}${totalPlPercent.toFixed(1)}%</span>` : 'الذهب + النقود − الديون'}</small>
+              <small>الذهب + النقود − الديون</small>
             </div>
           </div>
           ${zakatStatusHtml}
@@ -260,7 +259,7 @@
     }
 
     if (listSlot) {
-      listSlot.innerHTML = items.length > 0 ? renderedItemsHtml : '<div class="empty-port-msg">لا توجد مقتنيات ذهب مضافة بعد — أضف ذهبك أو أدخل أموالك النقدية لحساب الزكاة بدقة.</div>';
+      listSlot.innerHTML = items.length > 0 ? renderedItemsHtml : '<div class="empty-port-msg">أدخل أموالك النقدية أو أضف وزن الذهب المملوك لديك لحساب الزكاة الشرعية بدقة.</div>';
     }
   };
 
@@ -269,10 +268,10 @@
     const gramsEl = document.getElementById('portGrams');
     const buyPriceEl = document.getElementById('portBuyPrice');
 
-    if (!karatEl || !gramsEl || !buyPriceEl) return;
+    if (!karatEl || !gramsEl) return;
 
     const grams = parseFloat(gramsEl.value);
-    const buyPrice = parseFloat(buyPriceEl.value);
+    const buyPrice = buyPriceEl ? parseFloat(buyPriceEl.value) : 0;
     const karat = karatEl.value;
 
     if (isNaN(grams) || grams <= 0) {
@@ -294,12 +293,12 @@
     savePortfolio(items);
 
     gramsEl.value = '';
-    buyPriceEl.value = '';
+    if (buyPriceEl) buyPriceEl.value = '';
 
     window.renderPortfolio();
 
     if (typeof window.showToast === 'function') {
-      window.showToast('تمت إضافة الذهب إلى محفظتك ✓', 'success');
+      window.showToast('تمت إضافة الذهب إلى حساب الزكاة ✓', 'success');
     }
   };
 
