@@ -2888,3 +2888,21 @@ html[data-theme="light"] .portfolio-item-card { background: rgba(180, 83, 9, 0.0
   border-radius: 14px;
   font-size: 13px;
 }
+/* === Pro Mobile-First Priority Order (<=859px only; PC >=860px untouched) (v56) === */
+@media (max-width: 859px) {
+  .bento-grid {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 14px !important;
+  }
+  .bento-main,
+  .bento-side {
+    display: contents !important;
+  }
+  #heroCard { order: 1; }
+  #mainContent { order: 2; }
+  #marketStatusSlot { order: 3; }
+  #buyZoneSlot { order: 4; }
+  #weekCompareSlot { order: 5; }
+  #forecastSlot { order: 6; }
+}

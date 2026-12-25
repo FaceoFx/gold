@@ -14,12 +14,13 @@
     let high = stats ? stats.high : 0;
     let current = 0;
 
+    const curObj = (window.CURRENCIES && window.CURRENCIES[cur]) || { rate: 3.75 };
     if (unit === 'oz') {
-      current = window.S.gold ? window.S.gold.oz : 0;
+      current = window.S.gold ? window.S.gold * curObj.rate : 0;
     } else if (unit === 'g21') {
-      current = window.S.gold ? window.S.gold.g21 : 0;
+      current = window.S.gold ? window.gramPrice(window.S.gold, cur, 21 / 24) : 0;
     } else {
-      current = window.S.gold ? window.S.gold.g24 : 0;
+      current = window.S.gold ? window.gramPrice(window.S.gold, cur, 1) : 0;
     }
 
     if (!stats || high <= low) {
