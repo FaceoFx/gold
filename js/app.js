@@ -12,6 +12,8 @@
     }
 
     bindUIEvents();
+    if (typeof window.initPwaInstall === 'function') window.initPwaInstall();
+    if (typeof window.startMarketClock === 'function') window.startMarketClock();
 
     if ('serviceWorker' in navigator) {
       try {
@@ -73,7 +75,7 @@
 
   window.switchTab = function (targetTab) {
     S.tab = targetTab;
-    const tabIds = ['gram', 'buysell', 'bullion', 'silver'];
+    const tabIds = ['gram', 'buysell', 'bullion', 'silver', 'portfolio'];
 
     tabIds.forEach((t) => {
       const btn = document.getElementById(`tab-${t}`);
@@ -94,8 +96,15 @@
       }
     });
 
+    document.querySelectorAll('#mobileDock .dock-btn').forEach((d) => {
+      d.classList.toggle('active', d.getAttribute('data-dock') === targetTab);
+    });
+
     if (targetTab === 'bullion' && typeof renderBullionTab === 'function') {
       renderBullionTab();
+    }
+    if (targetTab === 'portfolio' && typeof renderPortfolio === 'function') {
+      renderPortfolio();
     }
   };
 
@@ -114,7 +123,7 @@
       });
     }
 
-    const tabIds = ['gram', 'buysell', 'bullion', 'silver'];
+    const tabIds = ['gram', 'buysell', 'bullion', 'silver', 'portfolio'];
     tabIds.forEach((t) => {
       const btn = document.getElementById(`tab-${t}`);
       if (btn) {

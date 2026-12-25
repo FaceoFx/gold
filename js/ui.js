@@ -621,9 +621,11 @@
         }
         window.renderTicker();
         window.renderHero();
+        if (typeof window.renderBuyZoneGauge === 'function') window.renderBuyZoneGauge();
         window.renderKarats();
         window.renderBuySell();
         window.renderBullionTab();
+        if (typeof window.renderPortfolio === 'function') window.renderPortfolio();
         window.calcGold();
         window.renderAlerts();
         window.renderMeta();

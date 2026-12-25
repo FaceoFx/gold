@@ -1,4 +1,4 @@
-const CACHE_NAME = 'gold-price-v49-ultra-premium';
+const CACHE_NAME = 'gold-price-v50-ultra-premium';
 
 const PRECACHE_ASSETS = [
   './index.html',
@@ -9,6 +9,7 @@ const PRECACHE_ASSETS = [
   './js/chart.js',
   './js/forecast.js',
   './js/ui.js',
+  './js/features.js',
   './js/app.js',
   './data/yahoo-gold.json'
 ];
